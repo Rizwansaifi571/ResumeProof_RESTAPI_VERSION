@@ -1,0 +1,209 @@
+---
+# ResumeProof deployment verification
+#
+# Docker / Terraform stack (default):
+#   ansible-playbook -i inventory.ini playbook.yml
+# Kubernetes stack:
+#   ansible-playbook -i inventory.ini playbook.yml -e deploy_target=kubernetes
+
+- name: Verify ResumeProof deployment
+  hosts: local
+  connection: local
+  gather_facts: false
+
+  vars:
+    deploy_target: docker          # docker | kubernetes
+    name_prefix: resumeproof       # must match Terraform var.name_prefix
+    k8s_namespace: resumeproof
+
+    docker_containers:
+      - "{{ name_prefix }}-postgres"
+      - "{{ name_prefix }}-redis"
+      - "{{ name_prefix }}-ms1"
+      - "{{ name_prefix }}-ms2"
+      - "{{ name_prefix }}-docs-portal"
+
+    k8s_workloads:
+      - statefulset/postgres
+      - deployment/redis
+      - deployment/ms1
+      - deployment/ms2
+      - deployment/docs-portal
+
+    endpoints:
+      docker:
+        ms1: http://localhost:7002
+        ms2: http://localhost:3002
+        docs: http://localhost:3000
+      kubernetes:
+        ms1: http://localhost:30702
+        ms2: ""                      # ClusterIP only; covered by its readiness probe
+        docs: http://localhost:30300
+
+    ms1_url: "{{ endpoints[deploy_target].ms1 }}"
+    ms2_url: "{{ endpoints[deploy_target].ms2 }}"
+    docs_url: "{{ endpoints[deploy_target].docs }}"
+
+  tasks:
+    - name: Validate deploy_target
+      ansible.builtin.assert:
+        that: deploy_target in ['docker', 'kubernetes']
+        fail_msg: "deploy_target must be 'docker' or 'kubernetes' (got '{{ deploy_target }}')"
+        quiet: true
+
+    # -----------------------------------------------------------------------
+    # Tooling
+    # -----------------------------------------------------------------------
+
+    - name: Check Docker version
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+
+    - name: Display Docker version
+      ansible.builtin.debug:
+        var: docker_version.stdout
+
+    # -----------------------------------------------------------------------
+    # Docker / Terraform target
+    # -----------------------------------------------------------------------
+
+    - name: Docker checks
+      when: deploy_target == 'docker'
+      block:
+        - name: List ResumeProof containers
+          ansible.builtin.command: >-
+            docker ps --filter "name={{ name_prefix }}-"
+            --format "{{ '{{' }}.Names{{ '}}' }}\t{{ '{{' }}.Status{{ '}}' }}"
+          register: containers
+          changed_when: false
+
+        - name: Display running containers
+          ansible.builtin.debug:
+            var: containers.stdout_lines
+
+        # `docker ps` also lists crash-looping containers ("Restarting"), so inspect
+        # the real state and Docker health status instead of matching names.
+        - name: Wait for every service container to be running and healthy
+          ansible.builtin.command: >-
+            docker inspect --format
+            "{% raw %}{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}{% endraw %}"
+            {{ item }}
+          register: container_state
+          changed_when: false
+          failed_when: false
+          retries: 24
+          delay: 5
+          until: container_state.stdout in ['running healthy', 'running none']
+          loop: "{{ docker_containers }}"
+
+        - name: Assert container states
+          ansible.builtin.assert:
+            that:
+              - item.stdout in ['running healthy', 'running none']
+            fail_msg: >-
+              {{ item.item }} is not healthy ({{ item.stdout | default(item.stderr) }}).
+              Check `docker logs {{ item.item }}` or run `terraform apply` in devops/terraform.
+            success_msg: "{{ item.item }}: {{ item.stdout }}"
+          loop: "{{ container_state.results }}"
+          loop_control:
+            label: "{{ item.item }}"
+
+        - name: Check PostgreSQL is accepting connections
+          ansible.builtin.command: docker exec {{ name_prefix }}-postgres pg_isready
+          register: pg_ready
+          changed_when: false
+
+        - name: Check Redis (BullMQ broker) responds
+          ansible.builtin.command: docker exec {{ name_prefix }}-redis redis-cli ping
+          register: redis_ping
+          changed_when: false
+          failed_when: redis_ping.stdout != "PONG"
+
+        - name: Count waiting jobs on the verification queue
+          ansible.builtin.command: docker exec {{ name_prefix }}-redis redis-cli llen bull:verification-queue:wait
+          register: queue_depth
+          changed_when: false
+
+        - name: Display queue depth
+          ansible.builtin.debug:
+            msg: "verification-queue waiting jobs: {{ queue_depth.stdout }}"
+
+    # -----------------------------------------------------------------------
+    # Kubernetes target
+    # -----------------------------------------------------------------------
+
+    - name: Kubernetes checks
+      when: deploy_target == 'kubernetes'
+      block:
+        - name: Wait for workloads to roll out
+          ansible.builtin.command: >-
+            kubectl rollout status {{ item }} -n {{ k8s_namespace }} --timeout=180s
+          loop: "{{ k8s_workloads }}"
+          changed_when: false
+
+        - name: List pods
+          ansible.builtin.command: kubectl get pods -n {{ k8s_namespace }} -o wide
+          register: pods
+          changed_when: false
+
+        - name: Display pods
+          ansible.builtin.debug:
+            var: pods.stdout_lines
+
+    # -----------------------------------------------------------------------
+    # HTTP health checks (both targets)
+    # -----------------------------------------------------------------------
+
+    - name: Check MS1 API health
+      ansible.builtin.uri:
+        url: "{{ ms1_url }}/health"
+        method: GET
+        status_code: 200
+      register: ms1_health
+      retries: 12
+      delay: 5
+      until: ms1_health.status == 200
+
+    - name: Verify MS1 reports ok
+      ansible.builtin.assert:
+        that:
+          - ms1_health.json.status == "ok"
+        success_msg: "MS1 API is healthy (uptime {{ ms1_health.json.uptime | round(0) }}s)."
+        fail_msg: "MS1 API is not healthy."
+
+    - name: Check MS2 worker health
+      when: ms2_url | length > 0
+      ansible.builtin.uri:
+        url: "{{ ms2_url }}/health"
+        method: GET
+        status_code: 200
+      register: ms2_health
+      retries: 12
+      delay: 5
+      until: ms2_health.status == 200
+
+    - name: Verify MS2 reports ok
+      when: ms2_url | length > 0
+      ansible.builtin.assert:
+        that:
+          - ms2_health.json.status == "ok"
+        success_msg: "MS2 verification worker is healthy."
+        fail_msg: "MS2 verification worker is not healthy."
+
+    - name: Check Docs Portal responds
+      ansible.builtin.uri:
+        url: "{{ docs_url }}/"
+        method: GET
+        status_code: 200
+      register: docs_health
+      retries: 12
+      delay: 5
+      until: docs_health.status == 200
+
+    - name: Summary
+      ansible.builtin.debug:
+        msg:
+          - "ResumeProof ({{ deploy_target }}) is healthy."
+          - "API:         {{ ms1_url }}"
+          - "Docs Portal: {{ docs_url }}"

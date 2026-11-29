@@ -1,0 +1,66 @@
+# MS2 — verification worker (FastAPI + BullMQ consumer, GitHub + Groq analysis)
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: ms2
+  namespace: resumeproof
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: ms2
+
+  template:
+    metadata:
+      labels:
+        app: ms2
+
+    spec:
+      # Don't inject Docker-link style vars (MS2_PORT=tcp://...) that clash with app config
+      enableServiceLinks: false
+
+      # db_service opens its Postgres pool at import time, so MS2 crashes
+      # if started before Postgres / Redis are reachable.
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command: ["sh", "-c", "until pg_isready -h postgres -p 5432; do echo waiting for postgres; sleep 2; done"]
+        - name: wait-for-redis
+          image: redis:7-alpine
+          command: ["sh", "-c", "until redis-cli -h redis ping | grep -q PONG; do echo waiting for redis; sleep 2; done"]
+
+      containers:
+        - name: ms2
+          image: resumeproof/ms2:latest
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 3002
+
+          envFrom:
+            - configMapRef:
+                name: resumeproof-config
+            - secretRef:
+                name: resumeproof-secrets
+
+          env:
+            # db_service strips the ?schema= query before connecting
+            - name: DATABASE_URL
+              value: "postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres:5432/$(POSTGRES_DB)?schema=public"
+
+          readinessProbe:
+            httpGet: { path: /health, port: 3002 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet: { path: /health, port: 3002 }
+            initialDelaySeconds: 20
+            periodSeconds: 20
+
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }

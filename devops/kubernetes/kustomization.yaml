@@ -1,0 +1,28 @@
+# Deploy everything with:  kubectl apply -k devops/kubernetes
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: resumeproof
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: resumeproof
+    includeSelectors: false
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - postgres.yaml
+  - redis.yaml
+  - ms1-deployment.yaml
+  - ms1-service.yaml
+  - ms2-deployment.yaml
+  - ms2-service.yaml
+  - docs-portal-deployment.yaml
+  - docs-portal-service.yaml
+
+# cp secrets.env.example secrets.env  (then fill in real values)
+secretGenerator:
+  - name: resumeproof-secrets
+    envs:
+      - secrets.env

@@ -1,0 +1,21 @@
+# NodePort so browsers (docs portal) and API clients can reach MS1:
+#   http://localhost:30702        (Docker Desktop Kubernetes)
+#   http://$(minikube ip):30702   (minikube)
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: ms1
+  namespace: resumeproof
+
+spec:
+  type: NodePort
+
+  selector:
+    app: ms1
+
+  ports:
+    - protocol: TCP
+      port: 7002
+      targetPort: 7002
+      nodePort: 30702

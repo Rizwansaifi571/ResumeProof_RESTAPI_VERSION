@@ -1,0 +1,39 @@
+# Non-secret runtime configuration shared by MS1, MS2 and Postgres.
+# Secrets live in secrets.env (see kustomization.yaml -> secretGenerator).
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: resumeproof-config
+  namespace: resumeproof
+
+data:
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+
+  # Service ports
+  MS1_PORT: "7002"
+  MS2_PORT: "3002"
+
+  # In-cluster addresses
+  REDIS_URL: "redis://redis:6379"
+  MS1_INTERNAL_URL: "http://ms1:7002"
+
+  # Browser-reachable docs portal (NodePort 30300); used by MS1 in emails/links
+  DOCS_PORTAL_URL: "http://localhost:30300"
+
+  # Postgres (password is in the secret)
+  POSTGRES_USER: "postgres"
+  POSTGRES_DB: "resumeproof"
+
+  # Auth
+  JWT_ACCESS_TTL: "1h"
+  JWT_REFRESH_TTL: "30d"
+
+  # Mail
+  SMTP_HOST: "smtp.mailtrap.io"
+  SMTP_PORT: "2525"
+  SMTP_FROM: "no-reply@resumeproof.online"
+
+  ADMIN_EMAIL: "admin@example.com"
+  OTEL_ENABLED: "false"

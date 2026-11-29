@@ -1,0 +1,22 @@
+# Copy to terraform.tfvars (gitignored) and fill in real values.
+
+# Windows / Docker Desktop:
+# docker_host = "npipe:////./pipe/docker_engine"
+
+postgres_password = "change-me"
+jwt_secret        = "change-me-long-random-string"
+internal_secret   = "change-me-shared-ms1-ms2-secret"
+
+smtp_user = "mailtrap-username"
+smtp_pass = "mailtrap-password"
+
+admin_email    = "admin@example.com"
+admin_password = "change-me"
+
+groq_api_key = "gsk_..."
+github_token = "ghp_..."
+
+# Optional overrides
+# expose_data_ports      = true
+# api_public_url         = "http://localhost:7002"
+# docs_portal_public_url = "http://localhost:3000"

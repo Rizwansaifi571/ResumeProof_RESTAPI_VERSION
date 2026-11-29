@@ -1,0 +1,70 @@
+# MS1 — public API gateway / orchestrator (Express + Prisma + BullMQ producer)
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: ms1
+  namespace: resumeproof
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: ms1
+
+  template:
+    metadata:
+      labels:
+        app: ms1
+
+    spec:
+      # Don't inject Docker-link style vars (MS1_PORT=tcp://...) that clash with app config
+      enableServiceLinks: false
+
+      initContainers:
+        # Block until Postgres accepts connections (migrations run in the main CMD)
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command: ["sh", "-c", "until pg_isready -h postgres -p 5432; do echo waiting for postgres; sleep 2; done"]
+        - name: wait-for-redis
+          image: redis:7-alpine
+          command: ["sh", "-c", "until redis-cli -h redis ping | grep -q PONG; do echo waiting for redis; sleep 2; done"]
+
+      containers:
+        - name: ms1
+          image: resumeproof/ms1:latest
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 7002
+
+          envFrom:
+            - configMapRef:
+                name: resumeproof-config
+            - secretRef:
+                name: resumeproof-secrets
+
+          env:
+            # Built from config + secret values loaded via envFrom
+            - name: DATABASE_URL
+              value: "postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres:5432/$(POSTGRES_DB)?schema=public"
+
+          # CMD runs `prisma migrate deploy` before the server listens
+          startupProbe:
+            httpGet: { path: /health, port: 7002 }
+            periodSeconds: 5
+            failureThreshold: 30
+
+          readinessProbe:
+            httpGet: { path: /health, port: 7002 }
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet: { path: /health, port: 7002 }
+            periodSeconds: 20
+            failureThreshold: 3
+
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }

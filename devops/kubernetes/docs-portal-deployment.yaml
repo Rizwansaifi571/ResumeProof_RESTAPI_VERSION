@@ -1,0 +1,49 @@
+# Docs Portal — marketing site + authenticated client dashboard (Next.js)
+#
+# NEXT_PUBLIC_API_URL is baked in at build time, so this image is built
+# against the MS1 NodePort and tagged :k8s:
+#   docker build -t resumeproof/docs-portal:k8s \
+#     --build-arg NEXT_PUBLIC_API_URL=http://localhost:30702 docs-portal
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: docs-portal
+  namespace: resumeproof
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: docs-portal
+
+  template:
+    metadata:
+      labels:
+        app: docs-portal
+
+    spec:
+      enableServiceLinks: false
+
+      containers:
+        - name: docs-portal
+          image: resumeproof/docs-portal:k8s
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 3000
+
+          readinessProbe:
+            httpGet: { path: /, port: 3000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet: { path: /, port: 3000 }
+            initialDelaySeconds: 20
+            periodSeconds: 20
+
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
