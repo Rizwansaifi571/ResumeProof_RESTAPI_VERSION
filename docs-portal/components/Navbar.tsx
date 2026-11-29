@@ -22,7 +22,7 @@ export const Navbar: React.FC = () => {
           </Link>
         </div>
         <div className="flex items-center space-x-6">
-          <a href="/#api" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition">API Docs</a>
+          <Link href="/#api" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition">API Docs</Link>
           <button 
             onClick={handleLogout}
             className="text-sm bg-slate-50 hover:bg-slate-100 text-slate-700 px-4 py-1.5 rounded-lg transition border border-slate-200 font-medium"

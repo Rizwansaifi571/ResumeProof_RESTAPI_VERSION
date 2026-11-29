@@ -11,8 +11,10 @@ metadata:
 spec:
   type: NodePort
 
+  # Blue-green switch point: blue-green.sh patches `track` to move all traffic
   selector:
     app: ms1
+    track: blue
 
   ports:
     - protocol: TCP

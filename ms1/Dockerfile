@@ -16,7 +16,15 @@ FROM node:20-slim AS runtime
 WORKDIR /app
 # tini = minimal init: node as PID 1 ignores SIGTERM (server.ts has no handler),
 # so without it `docker stop` / pod termination waits the full grace period then SIGKILLs.
-RUN apt-get update && apt-get install -y --no-install-recommends openssl tini && rm -rf /var/lib/apt/lists/*
+# apt-get upgrade pulls Debian security fixes. The package managers bundled
+# with the base image (npm, npx, yarn, corepack) aren't needed at runtime, so
+# they're removed to shrink the attack surface; npm's bundled `tar` was a
+# CRITICAL finding in the Trivy gate.
+RUN apt-get update && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends openssl tini \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 ENV NODE_ENV=production \
     MS1_PORT=7002
 

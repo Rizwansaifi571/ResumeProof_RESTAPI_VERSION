@@ -1,0 +1,1343 @@
+% =====================================================================
+%  ResumeProof -- DevOps & Automation Capstone Report
+%  Compile with pdfLaTeX (Overleaf default). Run twice for the TOC.
+%  Optional screenshots: upload PNGs into a folder named "screenshots"
+%  with the file names used in \screenshot{...}; if a file is missing a
+%  neat placeholder is drawn instead, so the document always compiles.
+% =====================================================================
+\documentclass[11pt,a4paper,oneside]{report}
+
+% ---------------------------------------------------------------- fonts
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------------------------------------------------------------- layout
+\usepackage[a4paper,top=2.4cm,bottom=2.4cm,left=2.3cm,right=2.3cm,headheight=15pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.12}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+% ---------------------------------------------------------------- packages
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,shadows.blur}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+% ---------------------------------------------------------------- student details
+\newcommand{\StudentName}{Mohd Rizwan}
+\newcommand{\RollNo}{2301420037}
+\newcommand{\Course}{B.Tech CSE (Data Science)}
+\newcommand{\Subject}{DevOps and Automation}
+\newcommand{\Faculty}{Ankit Srivastava}
+\newcommand{\University}{K.R. Mangalam University} % edit if different
+\newcommand{\SubmissionDate}{November 2026}
+\newcommand{\RepoURL}{https://github.com/Rizwansaifi571/ResumeProof_RESTAPI_VERSION}
+\newcommand{\LiveURL}{https://www.resumeproof.online/}
+
+% ---------------------------------------------------------------- measured values
+\newcommand{\SizeMsOne}{774}
+\newcommand{\SizeMsTwo}{369}
+\newcommand{\SizeDocs}{467}
+
+% ---------------------------------------------------------------- colours
+\definecolor{brand}{HTML}{6D28D9}
+\definecolor{brandlight}{HTML}{EDE9FE}
+\definecolor{cyanx}{HTML}{0891B2}
+\definecolor{cyanlight}{HTML}{CFFAFE}
+\definecolor{greenx}{HTML}{059669}
+\definecolor{greenlight}{HTML}{D1FAE5}
+\definecolor{amberx}{HTML}{D97706}
+\definecolor{amberlight}{HTML}{FEF3C7}
+\definecolor{redx}{HTML}{E11D48}
+\definecolor{redlight}{HTML}{FFE4E6}
+\definecolor{bluex}{HTML}{2563EB}
+\definecolor{bluelight}{HTML}{DBEAFE}
+\definecolor{pinkx}{HTML}{DB2777}
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{line}{HTML}{CBD5E1}
+\definecolor{codebg}{HTML}{0B1124}
+\definecolor{codefg}{HTML}{E2E8F0}
+\definecolor{codekw}{HTML}{C4B5FD}
+\definecolor{codecm}{HTML}{7C8BA1}
+\definecolor{codestr}{HTML}{6EE7B7}
+\definecolor{codenum}{HTML}{475569}
+
+\hypersetup{colorlinks=true,linkcolor=brand,urlcolor=cyanx,citecolor=brand,
+  pdftitle={ResumeProof - DevOps and Automation Capstone Report},
+  pdfauthor={\StudentName}}
+
+% ---------------------------------------------------------------- headings
+\titleformat{\chapter}[display]
+  {\sffamily\bfseries\color{ink}}
+  {\color{brand}\fontsize{13}{15}\selectfont CHAPTER \thechapter}
+  {4pt}
+  {\fontsize{24}{28}\selectfont}
+  [{\color{brand}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{22pt}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\color{brand}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\color{brand}\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{brand}}{}{0em}{}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+% ---------------------------------------------------------------- header/footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}ResumeProof \textperiodcentered{} DevOps \& Automation Capstone}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}\nouppercase{\leftmark}}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}\StudentName{} \textperiodcentered{} \RollNo}
+\fancyfoot[R]{\sffamily\footnotesize\color{brand}\textbf{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\sffamily\footnotesize\color{brand}\textbf{\thepage}}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------------------------------------------------------------- captions & lists
+\captionsetup{font={small,sf},labelfont={bf,color=brand},justification=centering}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.15em,topsep=0.3em,label={\color{brand}\textbullet}}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=0.15em,topsep=0.3em,label={\color{brand}\bfseries\arabic*.}}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% ---------------------------------------------------------------- inline helpers
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\pass}{\textcolor{greenx}{\textbf{PASS}}}
+\newcommand{\fixed}{\textcolor{greenx}{\textbf{FIXED}}}
+\newcommand{\pending}{\textcolor{amberx}{\textbf{PENDING}}}
+
+% ---------------------------------------------------------------- boxes
+\tcbset{enhanced,arc=2.5mm,boxrule=0.6pt,left=3mm,right=3mm,top=2mm,bottom=2mm,fonttitle=\sffamily\bfseries\small}
+\newtcolorbox{keybox}[1][Key idea]{colback=brandlight!55,colframe=brand,title={#1},
+  attach boxed title to top left={xshift=3mm,yshift*=-2.4mm},boxed title style={colback=brand,arc=1.5mm,boxrule=0pt}}
+\newtcolorbox{evidencebox}[1][Evidence]{colback=greenlight!45,colframe=greenx,title={#1},breakable,
+  attach boxed title to top left={xshift=3mm,yshift*=-2.4mm},boxed title style={colback=greenx,arc=1.5mm,boxrule=0pt}}
+\newtcolorbox{warnbox}[1][Note]{colback=amberlight!60,colframe=amberx,title={#1},
+  attach boxed title to top left={xshift=3mm,yshift*=-2.4mm},boxed title style={colback=amberx,arc=1.5mm,boxrule=0pt}}
+\newtcolorbox{bugbox}[1][Defect]{colback=redlight!45,colframe=redx,title={#1},breakable,
+  attach boxed title to top left={xshift=3mm,yshift*=-2.4mm},boxed title style={colback=redx,arc=1.5mm,boxrule=0pt}}
+
+% ---------------------------------------------------------------- code listings
+\lstdefinelanguage{yaml}{keywords={true,false,null},sensitive=false,morecomment=[l]{\#},morestring=[b]",morestring=[b]'}
+\lstdefinelanguage{docker}{keywords={FROM,AS,RUN,COPY,WORKDIR,ENV,ARG,EXPOSE,CMD,ENTRYPOINT,HEALTHCHECK,USER},sensitive=true,morecomment=[l]{\#},morestring=[b]"}
+\lstdefinelanguage{hcl}{keywords={resource,variable,locals,output,provider,terraform,dynamic,content,count,true,false,for,in},sensitive=true,morecomment=[l]{\#},morestring=[b]"}
+\lstdefinelanguage{ts}{keywords={const,let,async,await,try,catch,finally,function,return,import,from,export,new,if,else,process,true,false},sensitive=true,morecomment=[l]{//},morecomment=[s]{/*}{*/},morestring=[b]',morestring=[b]"}
+\lstdefinelanguage{plain}{}
+\lstdefinestyle{rp}{basicstyle=\ttfamily\scriptsize\color{codefg},keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecm}\itshape,stringstyle=\color{codestr},numbers=left,numberstyle=\tiny\color{codenum},
+  numbersep=7pt,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,tabsize=2,upquote=true,
+  breakindent=1.5em,postbreak=\mbox{\textcolor{codenum}{$\hookrightarrow$}\space}}
+\newtcblisting{codefile}[3][]{enhanced,breakable,colback=codebg,colframe=codebg,boxrule=0pt,arc=2.5mm,
+  left=7mm,right=2mm,top=1.5mm,bottom=1.5mm,listing only,
+  listing options={style=rp,language=#2,#1},
+  title={\ttfamily\footnotesize #3},coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=4mm,yshift*=-2.6mm},
+  boxed title style={colback=brand,arc=1.5mm,boxrule=0pt}}
+\newtcblisting{terminal}[1]{enhanced,breakable,colback=ink,colframe=ink,boxrule=0pt,arc=2.5mm,
+  left=3mm,right=2mm,top=1.5mm,bottom=1.5mm,listing only,
+  listing options={style=rp,language=plain,numbers=none},
+  title={\ttfamily\footnotesize #1},coltitle=white,fonttitle=\bfseries,
+  attach boxed title to top left={xshift=4mm,yshift*=-2.6mm},
+  boxed title style={colback=greenx,arc=1.5mm,boxrule=0pt}}
+
+% ---------------------------------------------------------------- TikZ styles
+\tikzset{
+  box/.style={draw=#1,fill=#1!9,rounded corners=3pt,thick,align=center,font=\sffamily\scriptsize,
+              minimum width=2.5cm,minimum height=1.05cm,text width=2.35cm,blur shadow={shadow blur steps=4,shadow xshift=0.4pt,shadow yshift=-0.6pt}},
+  box/.default=brand,
+  flow/.style={-{Stealth[length=2.4mm]},thick,draw=#1},
+  flow/.default=muted,
+  dflow/.style={-{Stealth[length=2.4mm]},thick,dashed,draw=#1},
+  dflow/.default=muted,
+  stepc/.style={circle,fill=#1,text=white,inner sep=1.2pt,font=\sffamily\tiny\bfseries,minimum size=3.6mm},
+  stepc/.default=brand,
+  lbl/.style={font=\sffamily\tiny,fill=white,inner sep=1.5pt,text=ink},
+}
+
+% ---------------------------------------------------------------- screenshot slot
+% \screenshot{file name}{caption}: shows the image if screenshots/<file>.png
+% exists, otherwise a labelled placeholder (so the report always compiles).
+\newcommand{\screenshot}[2]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{screenshots/#1.png}{%
+    \includegraphics[width=0.92\linewidth]{screenshots/#1.png}}{%
+    \begin{tikzpicture}
+      \node[draw=line,dashed,rounded corners=6pt,fill=brandlight!35,minimum width=0.9\linewidth,minimum height=3.2cm,
+            align=center,font=\sffamily\small,text=muted]
+      {\textbf{Screenshot slot}\\[2pt] upload \texttt{screenshots/#1.png} to Overleaf to display it here};
+    \end{tikzpicture}}
+  \caption{#2}
+  \end{figure}}
+
+% =====================================================================
+\begin{document}
+% =====================================================================
+
+% ============================ TITLE PAGE =============================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  % top gradient band
+  \shade[left color=brand,right color=cyanx] (current page.north west) rectangle ([yshift=-9.2cm]current page.north east);
+  % subtle network motif
+  \begin{scope}[shift={([xshift=-5.2cm,yshift=-4.6cm]current page.north east)},opacity=0.28]
+    \foreach \a/\r in {0/1.2,60/1.6,120/1.1,180/1.7,240/1.3,300/1.5}{
+      \draw[white,thick] (0,0) -- (\a:\r);
+      \fill[white] (\a:\r) circle (0.11);}
+    \fill[white] (0,0) circle (0.2);
+    \draw[white,thick] (0,0) circle (2.4);
+  \end{scope}
+  % title text
+  \node[anchor=north west,text=white,font=\sffamily\bfseries,align=left] at ([xshift=2.3cm,yshift=-2.0cm]current page.north west)
+    {\large DEVOPS AND AUTOMATION \textperiodcentered{} CAPSTONE PROJECT};
+  \node[anchor=north west,text=white,font=\sffamily\bfseries,align=left] at ([xshift=2.25cm,yshift=-2.8cm]current page.north west)
+    {\fontsize{46}{50}\selectfont ResumeProof};
+  \node[anchor=north west,text=white,font=\sffamily,align=left,text width=12cm] at ([xshift=2.3cm,yshift=-4.85cm]current page.north west)
+    {\Large An End-to-End DevOps Automation Platform for an\\Evidence-Based Resume Verification System};
+  \node[anchor=north west,text=white!88!brand,font=\sffamily\small,align=left,text width=13cm] at ([xshift=2.3cm,yshift=-6.9cm]current page.north west)
+    {Version control \textperiodcentered{} CI/CD \textperiodcentered{} Containerization \textperiodcentered{} Kubernetes \textperiodcentered{} Infrastructure as Code \textperiodcentered{} Monitoring \textperiodcentered{} Logging \textperiodcentered{} Security \textperiodcentered{} Blue-Green Deployment};
+  % bottom accent
+  \fill[brand] (current page.south west) rectangle ([yshift=0.5cm]current page.south east);
+\end{tikzpicture}
+
+\vspace*{8.4cm}
+
+\begin{tcolorbox}[enhanced,colback=white,colframe=line,boxrule=0.6pt,arc=3mm,left=6mm,right=6mm,top=4mm,bottom=4mm,
+  borderline west={3pt}{0pt}{brand}]
+\sffamily
+\renewcommand{\arraystretch}{1.6}
+\begin{tabularx}{\linewidth}{@{}>{\color{muted}\small}l>{\leavevmode\bfseries\color{ink}}L@{}}
+Submitted by   & \StudentName \\
+Roll number    & \RollNo \\
+Programme      & \Course \\
+Subject        & \Subject \\
+Submitted to   & \Faculty \\
+Institution    & \University \\
+Repository     & \small\url{\RepoURL} \\
+Live product   & \small\url{\LiveURL} \\
+Date           & \SubmissionDate \\
+\end{tabularx}
+\end{tcolorbox}
+
+\vfill
+\begin{center}
+\sffamily\small\color{muted}
+Every result in this report was produced by actually running the system;\\
+the raw outputs are committed in \texttt{devops/evidence/} of the repository.
+\end{center}
+\end{titlepage}
+
+% ============================ FRONT MATTER ===========================
+\pagenumbering{roman}
+
+\chapter*{Declaration}
+\addcontentsline{toc}{chapter}{Declaration}
+I, \textbf{\StudentName} (Roll No. \textbf{\RollNo}), a student of \textbf{\Course}, hereby declare that this capstone project report, titled \emph{``ResumeProof: An End-to-End DevOps Automation Platform for an Evidence-Based Resume Verification System''}, submitted for the subject \textbf{\Subject}, is a record of my own work carried out under the guidance of \textbf{\Faculty}.
+
+The source code, pipeline definitions, infrastructure configurations, container images and Kubernetes manifests described here are available in the project repository. The verification results reported in Chapters~\ref{ch:testing} and~\ref{ch:results} were obtained by executing the system, and their raw outputs are preserved in the repository.
+
+\vspace{2.2cm}
+\begin{tabularx}{\linewidth}{@{}L r@{}}
+\rule{5.5cm}{0.4pt} & \rule{4.5cm}{0.4pt}\\
+\StudentName{} (\RollNo) & Date
+\end{tabularx}
+
+\chapter*{Acknowledgement}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+I would like to express my sincere gratitude to \textbf{\Faculty} for his guidance throughout the \emph{\Subject} course. The concepts taught in the course (continuous integration, infrastructure as code, container orchestration, observability and secure delivery) shaped every decision in this project.
+
+I also thank \textbf{\University} for providing the academic environment and resources that made this work possible, and the open-source communities behind Docker, Kubernetes, Terraform, Ansible, Prometheus, Grafana, OpenTelemetry and Jaeger, whose tools form the backbone of this platform.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Technical hiring depends on claims that are hard to verify: the skills, projects and experience written on a resume. \textbf{ResumeProof} is a multi-service platform that cross-checks those claims against a candidate's public GitHub evidence, computes a deterministic 0--100 confidence score, and delivers HMAC-signed results to hiring systems asynchronously. It consists of a TypeScript API gateway (MS1), a Python/LangGraph verification worker (MS2), PostgreSQL, a Redis/BullMQ job queue and three web front ends.
+
+This capstone builds a \textbf{complete DevOps automation platform} around that application, covering the full software delivery lifecycle from code commit to production deployment. Source code is version-controlled in Git with conventional commits. A \textbf{GitHub Actions} pipeline builds and type-checks every service, validates all infrastructure code, builds the container images, gates them with a \textbf{Trivy} vulnerability scan and publishes them to the GitHub Container Registry. Services are packaged as hardened, multi-stage, non-root \textbf{Docker} images. \textbf{Terraform} provisions the full 21-resource stack with health-gated start-up ordering. \textbf{Kubernetes} manifests (managed with Kustomize) deploy it to a cluster with probes, init containers, persistent volumes and secret generation. MS1 is released with a \textbf{blue-green deployment strategy}: smoke tests run before traffic moves, and rollback is a single command. Observability is provided by \textbf{OpenTelemetry}, an OpenTelemetry Collector, \textbf{Prometheus} (with five alert rules), \textbf{Jaeger} distributed tracing and a provisioned \textbf{Grafana} dashboard, while structured JSON logs carry trace identifiers for log--trace correlation. An \textbf{Ansible} playbook verifies any deployment.
+
+The platform was verified by running it, not just by inspection. A Terraform deployment created all 21 resources. A real verification job travelled MS1 $\rightarrow$ Redis $\rightarrow$ MS2 $\rightarrow$ PostgreSQL $\rightarrow$ MS1. Generated traffic was reproduced exactly in Prometheus. Every pipeline check passed locally. Verification also uncovered and fixed \textbf{twelve real defects}, including three classes of unclean container shutdown, a crash loop on Kubernetes start-up, and ten distinct critical CVEs that the security gate blocked from shipping. Remediation reduced critical findings from 16 to 0 and shrank the Docs Portal image by 58\%.
+
+\textbf{Keywords:} DevOps, CI/CD, GitHub Actions, Docker, Kubernetes, Terraform, Ansible, Blue-Green Deployment, Prometheus, Grafana, OpenTelemetry, DevSecOps.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ============================ MAIN MATTER ============================
+\clearpage
+\pagenumbering{arabic}
+
+% =====================================================================
+\chapter{Introduction}
+\label{ch:intro}
+% =====================================================================
+
+\section{Background}
+Hiring for technical roles depends heavily on resumes, yet the most important claims on a resume ("proficient in Python", "built a distributed queue", "five years of open-source work") are rarely verified. Manual verification is slow, inconsistent between reviewers and impossible to audit. At the same time, most engineers leave a measurable public footprint on GitHub: repositories, commits, languages and project history.
+
+\textbf{ResumeProof} turns that footprint into evidence. A hiring system submits a resume PDF and a GitHub URL, and receives a structured, explainable verdict: a confidence score, a status (\code{verified}, \code{flagged} or \code{rejected}) and a list of red flags. It is a live product (\url{\LiveURL}) built as five cooperating surfaces.
+
+A system like this is only valuable if it can be delivered reliably, so the second half of the work, and the subject of this capstone, is the \textbf{DevOps platform} that builds, tests, secures, deploys, observes and recovers it automatically.
+
+\section{Problem statement}
+\begin{keybox}[Problem statement]
+Design and implement one complete, end-to-end DevOps automation platform for a real multi-service application that integrates version control, a CI/CD pipeline, containerization, Kubernetes orchestration, infrastructure automation, monitoring, logging, security and an advanced deployment strategy, so that the full software delivery lifecycle, from code commit to production deployment, is automated, observable, secure, recoverable and reproducible.
+\end{keybox}
+
+Two independent problems are therefore solved:
+\begin{enumerate}
+  \item \textbf{Product problem:} verify resume claims against GitHub evidence asynchronously, with a deterministic, explainable score.
+  \item \textbf{Delivery problem:} take a polyglot system of a Node.js gateway, a Python AI worker, a Next.js portal, PostgreSQL and Redis from a developer's laptop to a production-like environment, repeatably and safely, with no manual steps.
+\end{enumerate}
+
+\section{Objectives}
+\begin{enumerate}
+  \item Keep all application and infrastructure code under \textbf{version control} with a clean, conventional commit history.
+  \item Build a \textbf{CI/CD pipeline} that compiles, type-checks and validates every service and every infrastructure file, then builds, scans and publishes container images.
+  \item \textbf{Containerize} each service with hardened, multi-stage, non-root images that shut down gracefully.
+  \item Provision the complete stack with \textbf{Infrastructure as Code} (Terraform), including health-gated ordering and change detection.
+  \item \textbf{Orchestrate} the stack on Kubernetes with probes, init containers, persistent storage and generated secrets.
+  \item Implement an \textbf{advanced deployment strategy} (blue-green) with automated smoke tests and one-command rollback.
+  \item Provide \textbf{monitoring, tracing, alerting and logging} through OpenTelemetry, Prometheus, Jaeger and Grafana.
+  \item Embed \textbf{security} at every stage (DevSecOps): vulnerability gating, least privilege, secret hygiene and signed payloads.
+  \item Make everything \textbf{reproducible and verifiable}: an Ansible verification playbook, documented execution steps and committed evidence.
+\end{enumerate}
+
+\section{Scope}
+The DevOps platform covers the three runtime services that make up the product's critical path (MS1, MS2 and the Docs Portal) plus their data stores (PostgreSQL and Redis). The Hiring Portal and Demo Portal are standalone demonstration clients of the public API; they are version-controlled and documented, but they are not part of the deployed stack.
+
+\section{Report organisation}
+Chapter~\ref{ch:requirements} maps every capstone requirement to its implementation. Chapter~\ref{ch:architecture} describes the application, and Chapter~\ref{ch:devops} the DevOps architecture. Chapter~\ref{ch:impl} details the implementation of each DevOps capability. Chapter~\ref{ch:testing} covers testing and verification, including the defects it exposed, and Chapter~\ref{ch:results} presents measured results. Chapter~\ref{ch:repro} gives the execution steps, and Chapter~\ref{ch:conclusion} concludes.
+
+% =====================================================================
+\chapter{Requirements and Traceability}
+\label{ch:requirements}
+% =====================================================================
+
+The capstone brief specifies both \emph{capabilities} and \emph{deliverables}. Table~\ref{tab:trace} maps each one to its implementation and to the file or evidence that proves it, so that every claim in this report can be checked directly in the repository.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{5.2cm}}
+\caption{Requirement traceability matrix}\label{tab:trace}\\
+\toprule
+\textbf{Requirement} & \textbf{Implementation} & \textbf{Where to verify}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Requirement} & \textbf{Implementation} & \textbf{Where to verify}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Version control & Git + GitHub monorepo, conventional commits (\code{feat(ms1): ...}), feature-scoped history & \url{\RepoURL}, \S\ref{sec:vcs}\\
+CI/CD pipeline & GitHub Actions: 4 parallel CI jobs, image build matrix, Trivy gate, GHCR publish, manual blue-green deploy job & \path{.github/workflows/ci-cd.yml}, \S\ref{sec:cicd}\\
+Containerization & Multi-stage Dockerfiles, non-root users, \code{tini} init, health checks, \code{.dockerignore} & \path{ms1/Dockerfile}, \path{ms2/Dockerfile}, \path{docs-portal/Dockerfile}, \S\ref{sec:containers}\\
+Kubernetes orchestration & Kustomize, 15 objects: StatefulSet + PVC, Deployments, Services, ConfigMap, generated Secret, startup/readiness/liveness probes, init containers & \path{devops/kubernetes/}, \S\ref{sec:k8s}\\
+Infrastructure automation & Terraform (21 resources, health-gated, change-aware rebuilds) and an Ansible verification playbook & \path{devops/terraform/}, \path{devops/ansible/}, \S\ref{sec:terraform}, \S\ref{sec:ansible}\\
+Monitoring & OpenTelemetry SDK $\rightarrow$ Collector $\rightarrow$ Prometheus (5 alert rules) and Jaeger $\rightarrow$ Grafana (8 panels) & \path{devops/monitoring/}, \S\ref{sec:monitoring}\\
+Logging & Structured JSON logs (Winston) with \code{trace_id}/\code{span_id} correlation & \path{devops/evidence/06-log-trace-correlation.txt}, \S\ref{sec:logging}\\
+Security & Trivy gate, non-root images, removed package managers, secret hygiene, HMAC webhooks, internal secret, bcrypt keys & \S\ref{sec:security}\\
+Advanced deployment strategy & Blue-green for MS1: idle track, in-pod smoke test, Service selector switch, instant rollback & \path{devops/kubernetes/blue-green.sh}, \S\ref{sec:bluegreen}\\
+Reproducible and production-ready & Single-command provisioning, verification playbook, documented runbook & \path{devops/README.md}, Ch.~\ref{ch:repro}\\
+\midrule
+\multicolumn{3}{l}{\textit{Repository deliverables}}\\
+\midrule
+Organized source code & Monorepo: \code{ms1/}, \code{ms2/}, \code{docs-portal/}, \code{hiring-portal/}, \code{demo-portal/}, \code{devops/} & Appendix~\ref{app:tree}\\
+Pipeline + infra configs & Workflow, Terraform, Kustomize, Ansible, monitoring configs & \path{.github/}, \path{devops/}\\
+Container + K8s manifests & 3 Dockerfiles, 12 Kubernetes manifest files & \S\ref{sec:containers}, \S\ref{sec:k8s}\\
+Regular commits & 14+ commits from July to November 2026 & Table~\ref{tab:commits}\\
+README with execution steps & Root README, DevOps README with step-by-step runbooks & \path{README.md}, \path{devops/README.md}\\
+Sample data or logs & Sample resume PDFs, plus eight captured evidence logs & \path{ms1/test.pdf}, \path{devops/evidence/}\\
+\end{longtable}
+}
+
+% =====================================================================
+\chapter{Application Architecture}
+\label{ch:architecture}
+% =====================================================================
+
+\section{System overview}
+ResumeProof is a set of coordinated services rather than a monolith, as shown in Figure~\ref{fig:system}. The public API stays responsive because expensive AI analysis is moved to an isolated worker tier behind a queue.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=1cm]
+  % clients
+  \node[box=pinkx] (hire) at (0,3.1) {\textbf{Hiring Portal}\\Next.js 16};
+  \node[box=pinkx] (demo) at (0,1.5) {\textbf{Demo Portal}\\React + Express};
+  \node[box=pinkx] (ats)  at (0,-0.1) {\textbf{Any ATS}\\REST + webhooks};
+  \node[font=\sffamily\tiny\bfseries,text=muted] at (0,4.15) {CLIENT APPS};
+  % platform
+  \node[box=greenx] (docs) at (3.9,4.6) {\textbf{Docs Portal}\\Next.js 15\\:3000};
+  \node[box=brand]  (ms1)  at (3.9,1.5) {\textbf{MS1 Gateway}\\Express, Prisma\\BullMQ, :7002};
+  \node[box=redx]   (redis) at (7.4,3.2) {\textbf{Redis 7}\\verification-queue};
+  \node[box=bluex]  (pg)   at (7.4,-0.3) {\textbf{PostgreSQL 16}\\12 Prisma models};
+  \node[box=cyanx]  (ms2)  at (10.9,1.5) {\textbf{MS2 Worker}\\FastAPI, LangGraph\\:3002};
+  \node[box=ink]    (gh)   at (14.3,2.5) {\textbf{GitHub API}\\repo evidence};
+  \node[box=amberx] (groq) at (14.3,0.5) {\textbf{Groq LLM}\\claim extraction};
+  % boundary
+  \begin{scope}[on background layer]
+    \node[draw=line,dashed,rounded corners=6pt,fill=brandlight!25,inner sep=9pt,fit=(ms1)(redis)(pg)(ms2),
+          label={[font=\sffamily\tiny,text=muted,anchor=south east]south east:private network \textperiodcentered{} only MS1 is public}] {};
+  \end{scope}
+  % flows
+  \draw[flow=pinkx] (hire.east) -- node[stepc=pinkx,pos=0.45]{1} (ms1.west);
+  \draw[flow=pinkx] (demo.east) -- (ms1.west);
+  \draw[flow=pinkx] (ats.east) -- (ms1.west);
+  \draw[flow=greenx] (docs.south) -- node[lbl,left]{JWT dashboard API} (ms1.north);
+  \draw[flow=brand] (ms1.north east) -- node[stepc=brand]{2} (redis.west);
+  \draw[flow=redx] (redis.east) -- node[stepc=redx]{3} (ms2.north west);
+  \draw[flow=cyanx] (ms2.east) -- node[stepc=cyanx,pos=0.5]{4} (gh.west);
+  \draw[flow=cyanx] (ms2.east) -- (groq.west);
+  \draw[flow=bluex] (ms2.south west) -- node[stepc=bluex]{5} (pg.east);
+  \draw[flow=muted,dashed] (ms1.south east) -- (pg.west);
+  \draw[flow=cyanx] ([yshift=-2mm]ms2.west) -- node[stepc=cyanx]{6} node[lbl,below=2.5mm]{POST /internal/result} ([yshift=-2mm]ms1.east);
+  \draw[flow=greenx,rounded corners=8pt] (ms1.south) -- ++(0,-2.2) -| node[stepc=greenx,pos=0.25]{7} node[lbl,pos=0.25,below=2.5mm]{HMAC-signed webhook} (ats.south);
+\end{tikzpicture}}
+\caption{ResumeProof system architecture and the seven steps of one verification request}
+\label{fig:system}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Service inventory}
+\label{tab:services}
+\begin{tabularx}{\linewidth}{l L c L}
+\toprule
+\textbf{Service} & \textbf{Technology} & \textbf{Port} & \textbf{Responsibility}\\
+\midrule
+MS1 Gateway & Node.js 20, Express 5, TypeScript, Prisma, BullMQ & 7002 & Authentication, validation, quota, persistence, queueing, result intake, webhook signing\\
+MS2 Worker & Python 3.12, FastAPI, LangGraph, Groq, PyGithub & 3002 & Six-stage verification pipeline and deterministic scoring\\
+Docs Portal & Next.js 15, React 19, Tailwind & 3000 & Marketing site, client dashboard, API keys, usage\\
+PostgreSQL & PostgreSQL 16 & 5432 & Authoritative state (12 models)\\
+Redis & Redis 7 with AOF & 6379 & BullMQ \code{verification-queue}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Request lifecycle}
+\begin{enumerate}
+  \item A client calls \code{POST /v1/verify} with an \code{x-api-key} header, the resume PDF and a GitHub URL. MS1 authenticates the key (prefix lookup, then bcrypt comparison), enforces quota, checks the PDF magic bytes and validates the body with Zod.
+  \item MS1 stores a \code{Transaction} and a \code{Job}, enqueues a BullMQ job and immediately returns \textbf{202 Accepted} with a tracking ID. The client never waits on AI analysis.
+  \item MS2 consumes the job from Redis.
+  \item MS2 extracts resume claims with Groq and collects repository evidence from GitHub.
+  \item MS2 writes the \code{Result} and updates the job and transaction status in PostgreSQL.
+  \item MS2 posts the result to MS1's internal endpoint, authenticated with \code{X-Internal-Secret}.
+  \item MS1 delivers an HMAC-SHA256-signed webhook (\code{x-rp-signature}) to the client. The client can also poll \code{GET /v1/verify/:trackingId}.
+\end{enumerate}
+
+\section{The LangGraph verification pipeline}
+MS2 runs verification as a LangGraph state machine (Figure~\ref{fig:langgraph}). A conditional router sends any failing stage to \code{terminal_error}, so a broken stage ends the run cleanly (status \code{error}, flag \code{PIPELINE_ERROR}) instead of hanging the job. This path was exercised during verification (\S\ref{sec:e2e}).
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+  \foreach \i/\n/\t/\c in {1/extract/Extract claims/brand,2/fetch/Fetch GitHub/cyanx,3/quality/Quality signals/bluex,4/ai/AI analysis/pinkx,5/score/Score/amberx,6/build/Build result/greenx}{
+    \node[box=\c,text width=2.1cm,minimum width=2.3cm] (n\i) at ({(\i-1)*2.85},0) {\textbf{0\i}\\\t};
+  }
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,5}{\draw[flow] (n\i) -- (n\j);}
+  \node[box=redx,text width=4.6cm,minimum width=4.8cm] (err) at (7.1,-2.4) {\textbf{terminal\_error}\\status: error \textperiodcentered{} PIPELINE\_ERROR};
+  \foreach \i in {1,...,6}{\draw[dflow=redx] (n\i.south) to[out=-90,in=90] (err.north);}
+  \node[font=\sffamily\tiny,text=muted,anchor=west] at (n6.east) {$\rightarrow$ POST /internal/result};
+\end{tikzpicture}}
+\caption{Six-stage LangGraph pipeline with a fail-safe route to \texttt{terminal\_error}}
+\label{fig:langgraph}
+\end{figure}
+
+\section{Deterministic confidence score}
+The AI interprets the evidence, but the score is computed by explicit rules (\path{ms2/app/analyzers/score_calculator.py}), so the same inputs always produce the same, explainable score:
+\begin{equation}
+S = \min\bigl(100,\; L + P + A + K + Q\bigr), \qquad
+P = \left\lfloor 35 \cdot \frac{\text{verified projects}}{\text{claimed projects}} \right\rfloor
+\end{equation}
+where $L \le 20$ is GitHub account legitimacy, $P \le 35$ project verification, $A \le 15$ commit authorship, $K \le 20$ skill alignment and $Q \le 10$ a quality bonus. The status is \code{verified} for $S \ge 75$, \code{flagged} for $50 \le S < 75$ and \code{rejected} for $S < 50$. Eight automatic flags (for example \code{NO_COMMIT_AUTHORSHIP}, \code{HIGH_FORK_RATIO}, \code{SUSPICIOUS_ACCOUNT_PATTERN}) accompany the score.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.15cm]
+  \foreach \s/\w/\c/\t in {0/20/brand/Legitimacy 20,20/35/cyanx/Project verification 35,55/15/pinkx/Authorship 15,70/20/amberx/Skills 20,90/10/greenx/Q 10}{
+    \fill[\c] (\s,0) rectangle ++(\w,0.75);
+    \node[font=\sffamily\scriptsize\bfseries,text=white] at (\s+\w/2,0.375) {\t};
+  }
+  \foreach \x/\l in {0/0,50/50,75/75,100/100}{\draw[muted] (\x,-0.1) -- (\x,-0.25) node[below,font=\sffamily\tiny,text=muted]{\l};}
+  \fill[redx!75]   (0,-1.05) rectangle (50,-0.75);
+  \fill[amberx!85] (50,-1.05) rectangle (75,-0.75);
+  \fill[greenx]    (75,-1.05) rectangle (100,-0.75);
+  \node[font=\sffamily\tiny\bfseries,text=white] at (25,-0.9) {rejected};
+  \node[font=\sffamily\tiny\bfseries,text=white] at (62.5,-0.9) {flagged};
+  \node[font=\sffamily\tiny\bfseries,text=white] at (87.5,-0.9) {verified};
+\end{tikzpicture}
+\caption{Score anatomy (top) and status thresholds (bottom)}
+\label{fig:score}
+\end{figure}
+
+\section{Data model}
+\begin{sloppypar}
+The Prisma schema defines \textbf{12 models}: \code{Client}, \code{ApiKey}, \code{Session}, \code{EmailVerification}, \code{PasswordReset}, \code{Transaction}, \code{Job}, \code{Result}, \code{WebhookDelivery}, \code{AuditLog}, \code{Admin} and \code{AdminSession}. Transactions and jobs are deliberately separate, so request intake and execution can evolve independently. Results are stored apart from transactions to support retries, and webhook delivery history is first-class so that operators can reason about failures. Schema changes ship as versioned Prisma migrations, which the MS1 container applies automatically on start (\S\ref{sec:containers}).
+\end{sloppypar}
+
+% =====================================================================
+\chapter{DevOps Architecture}
+\label{ch:devops}
+% =====================================================================
+
+\section{Delivery lifecycle}
+Figure~\ref{fig:lifecycle} shows the closed DevOps loop implemented in this project. Every stage is automated and every stage feeds information back to the next commit.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \def\R{4.3}
+  \foreach \a/\n/\t/\s/\c in {
+     90/code/Code/Git \textperiodcentered{} GitHub/brand,
+     38.6/ci/Build \& test/GitHub Actions/cyanx,
+    -12.9/sec/Secure/Trivy gate/redx,
+    -64.3/rel/Release/GHCR images/pinkx,
+    -115.7/dep/Deploy/Terraform\\K8s blue-green/bluex,
+    -167.1/ver/Verify/Ansible/amberx,
+    141.4/mon/Monitor/{OTel, Prometheus\\Grafana, Jaeger}/greenx}{
+    \node[box=\c,text width=2.5cm,minimum width=2.7cm] (\n) at (\a:\R) {\textbf{\t}\\\s};
+  }
+  \draw[flow=brand]  (code) to[bend left=12] (ci);
+  \draw[flow=cyanx]  (ci)   to[bend left=12] (sec);
+  \draw[flow=redx]   (sec)  to[bend left=12] (rel);
+  \draw[flow=pinkx]  (rel)  to[bend left=12] (dep);
+  \draw[flow=bluex]  (dep)  to[bend left=12] (ver);
+  \draw[flow=amberx] (ver)  to[bend left=12] (mon);
+  \draw[flow=greenx] (mon)  to[bend left=12] (code);
+  \node[align=center,font=\sffamily\bfseries\color{ink}] at (0,0.15) {ResumeProof\\[-1pt]\normalsize DevOps loop};
+  \node[align=center,font=\sffamily\tiny\color{muted}] at (0,-0.8) {every stage automated\\monitoring feeds the next commit};
+\end{tikzpicture}
+\caption{The automated DevOps lifecycle of the platform}
+\label{fig:lifecycle}
+\end{figure}
+
+\section{Toolchain}
+\begin{table}[H]
+\centering\small
+\caption{DevOps toolchain and the role of each tool}
+\label{tab:toolchain}
+\begin{tabularx}{\linewidth}{l l L}
+\toprule
+\textbf{Capability} & \textbf{Tool (version)} & \textbf{Role in the platform}\\
+\midrule
+Version control & Git, GitHub & Monorepo, conventional commits, pull-request triggers\\
+CI/CD & GitHub Actions & Build, type-check, IaC validation, image build, scan, publish, deploy\\
+Containerization & Docker, Buildx & Multi-stage, non-root, health-checked images\\
+Registry & GitHub Container Registry & Immutable \code{sha-<commit>} tags plus \code{latest}\\
+IaC & Terraform 1.9.8, \code{kreuzwerker/docker} 3.9.0 & 21-resource stack, health-gated, change-aware\\
+Orchestration & Kubernetes, Kustomize & 15 objects, probes, PVCs, generated secrets\\
+Release strategy & \code{blue-green.sh} & Zero-downtime switch with smoke test and rollback\\
+Configuration mgmt & Ansible & Post-deployment verification for both targets\\
+Telemetry & OpenTelemetry SDK, Collector 0.111.0 & Metrics and traces from MS1\\
+Metrics + alerts & Prometheus 2.54.1 & Scraping, PromQL, 5 alert rules\\
+Tracing & Jaeger 1.62.0 & Distributed traces for \code{ms1-gateway}\\
+Dashboards & Grafana 11.2.2 & Provisioned 8-panel dashboard and data sources\\
+Security scanning & Trivy 0.56 & CI gate: fixable CRITICAL CVEs fail the build\\
+Manifest/script QA & kubeconform, shellcheck, actionlint & Schema, shell and workflow linting\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Environments}
+The same images and configuration model run in two targets:
+\begin{itemize}
+  \item \textbf{Docker host via Terraform:} a single-command, production-like environment of 9 containers on a private network. This is where the end-to-end verification in Chapter~\ref{ch:testing} was performed.
+  \item \textbf{Kubernetes via Kustomize:} the cluster target, with NodePort exposure (MS1 on 30702, Docs Portal on 30300), persistent volumes and the blue-green release process. Images are pulled from GHCR, as published by the pipeline.
+\end{itemize}
+
+% =====================================================================
+\chapter{Implementation}
+\label{ch:impl}
+% =====================================================================
+
+% ---------------------------------------------------------------------
+\section{Version control}
+\label{sec:vcs}
+All application code, infrastructure code, pipeline definitions and documentation live in one Git repository hosted on GitHub. Commits follow the \emph{Conventional Commits} format, \code{type(scope): summary}, which makes the history self-describing and machine-readable. Table~\ref{tab:commits} lists the history: feature work was delivered incrementally, one service or capability per commit.
+
+\begin{table}[H]
+\centering\small
+\caption{Commit history (oldest first)}
+\label{tab:commits}
+\begin{tabularx}{\linewidth}{l l L}
+\toprule
+\textbf{Commit} & \textbf{Date} & \textbf{Message}\\
+\midrule
+\code{d109868} & 2026-07-01 & chore: initialize project shell and shared docs\\
+\code{e97c7b9} & 2026-07-03 & feat(design): add product design prototype\\
+\code{b34dd4b} & 2026-07-05 & feat(db): add prisma schema and migration assets\\
+\code{c47fd1d} & 2026-07-08 & feat(ms1): scaffold api service and persistence layer\\
+\code{e075b78} & 2026-07-12 & feat(ms2): scaffold ai worker and analysis pipeline\\
+\code{e20f4ff} & 2026-07-15 & feat(docs-portal): build docs portal and dashboard shell\\
+\code{9d757ff} & 2026-07-18 & feat(hiring-portal): build recruiter-facing portal\\
+\code{e838ab0} & 2026-07-21 & feat(demo-portal): add demo application stack\\
+\code{c504640} & 2026-07-26 & docs: rewrite project README\\
+\code{d7866b1} & 2026-07-26 & docs: add presentation link to README\\
+\code{cd556fa} & 2026-11-29 & feat(kubernetes): add deployment and service configurations\\
+\code{e1511fa} & 2026-11-29 & feat(ms1): enhance Dockerfile with tini for signal handling\\
+\code{8710fe5} & 2026-11-29 & Add SVG assets for ResumeProof DevOps visuals\\
+\code{4efa812} & 2026-11-29 & Add SVG diagrams for pipeline, score anatomy and system map\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Secrets never enter version control: \code{.env} files, \code{terraform.tfvars}, Kubernetes \code{secrets.env} and Terraform state are excluded by \code{.gitignore} rules, and only \code{*.example} templates are committed.
+
+% ---------------------------------------------------------------------
+\section{CI/CD pipeline}
+\label{sec:cicd}
+The pipeline (\path{.github/workflows/ci-cd.yml}) runs on every push and pull request. Figure~\ref{fig:cicd} shows its structure: four integration jobs run in parallel, and only when all of them succeed are the images built, scanned and published.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+  \node[box=brand]  (j1) at (0,4.0)  {\textbf{MS1}\\npm ci, tsc};
+  \node[box=cyanx]  (j2) at (0,2.65) {\textbf{MS2}\\pip, compileall};
+  \node[box=greenx] (j3) at (0,1.3)  {\textbf{Docs Portal}\\ESLint, next build};
+  \node[box=amberx,text width=3.2cm,minimum width=3.4cm] (j4) at (0,-0.75) {\textbf{IaC}\\terraform validate\\kubeconform, shellcheck\\ansible syntax};
+  \begin{scope}[on background layer]
+    \node[draw=line,dashed,rounded corners=5pt,fill=brandlight!20,inner sep=7pt,fit=(j1)(j4),label={[font=\sffamily\tiny,text=muted]north:CI \textperiodcentered{} parallel}] (ci) {};
+  \end{scope}
+  \node[box=bluex] (img) at (4.3,1.6) {\textbf{Build images}\\matrix x3, Buildx\\GHA cache};
+  \node[box=redx,diamond,aspect=1.6,text width=1.6cm,minimum width=2.6cm] (trivy) at (7.9,1.6) {\textbf{Trivy}\\fixable CRITICAL?};
+  \node[box=pinkx] (push) at (11.5,1.6) {\textbf{Push to GHCR}\\sha + latest\\\emph{main only}};
+  \node[box=greenx] (dep) at (15.0,1.6) {\textbf{Deploy MS1}\\blue-green\\\emph{manual dispatch}};
+  \node[box=redx] (fail) at (7.9,-0.9) {\textbf{Pipeline fails}\\image never shipped};
+  \draw[flow] (ci.east) -- (img.west);
+  \draw[flow] (img) -- (trivy);
+  \draw[flow=greenx] (trivy) -- node[lbl,above]{none} (push);
+  \draw[flow=redx] (trivy) -- node[lbl,right]{found} (fail);
+  \draw[flow=pinkx] (push) -- (dep);
+\end{tikzpicture}}
+\caption{CI/CD pipeline: integration, security gate, delivery and deployment}
+\label{fig:cicd}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Pipeline jobs}
+\label{tab:jobs}
+\begin{tabularx}{\linewidth}{l L L}
+\toprule
+\textbf{Job} & \textbf{Steps} & \textbf{Fails when}\\
+\midrule
+\code{ms1} & \code{npm ci} (runs \code{prisma generate}), \code{npm run build} (\code{tsc}) & dependency, Prisma or type error\\
+\code{ms2} & \code{pip install -r requirements.txt}, \code{python -m compileall} & dependency conflict or syntax error\\
+\code{docs-portal} & \code{npm ci}, \code{next build} (includes ESLint and type checking) & lint, type or build error\\
+\code{infrastructure} & \code{terraform fmt -check}, \code{validate}; Kustomize render + \code{kubeconform -strict}; \code{shellcheck}; \texttt{ansible-playbook -{}-syntax-check} & invalid IaC, manifest schema error, shell bug\\
+\code{images} (x3) & Buildx build, Trivy scan, then push to GHCR on \code{main} & fixable CRITICAL vulnerability\\
+\code{deploy} & decode \code{KUBE_CONFIG}, run \code{blue-green.sh deploy} & smoke test fails (traffic is not switched)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{codefile}{yaml}{.github/workflows/ci-cd.yml (excerpt: image job)}
+images:
+  needs: [ms1, ms2, docs-portal, infrastructure]
+  permissions: { contents: read, packages: write }
+  strategy:
+    matrix:
+      service: [ms1, ms2, docs-portal]
+  env:
+    PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+  steps:
+    - uses: docker/build-push-action@v6        # build and load for scanning
+      with: { context: ${{ matrix.service }}, load: true, tags: ${{ env.IMAGE }}:ci }
+    - name: Trivy vulnerability gate (fixable CRITICAL fails the build)
+      uses: aquasecurity/trivy-action@0.28.0
+      with: { image-ref: ${{ env.IMAGE }}:ci, severity: CRITICAL,
+              ignore-unfixed: true, exit-code: "1" }
+    - name: Push image (sha + latest)
+      if: env.PUBLISH == 'true'
+      uses: docker/build-push-action@v6
+      with:
+        push: true
+        tags: |
+          ${{ env.IMAGE }}:sha-${{ github.sha }}
+          ${{ env.IMAGE }}:latest
+\end{codefile}
+
+Design decisions:
+\begin{itemize}
+  \item \textbf{Fail fast and in parallel:} the four CI jobs are independent, so a broken service is reported within minutes, and images are only built when everything passes (\code{needs:}).
+  \item \textbf{Immutable artefacts:} every published image carries the commit SHA, so any deployment can be traced back to the exact code that produced it, and rolled back to it.
+  \item \textbf{Least privilege:} the workflow defaults to \code{contents: read}. Only the image job gets \code{packages: write}, and the deploy job is protected by a GitHub \code{production} environment.
+  \item \textbf{Concurrency control:} superseded runs on the same branch are cancelled automatically.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Containerization}
+\label{sec:containers}
+Each runtime service has a multi-stage Dockerfile. Build tools and dev dependencies stay in the build stage, and the runtime stage contains only what the service needs to run.
+
+\begin{codefile}{docker}{ms1/Dockerfile (runtime stage)}
+FROM node:20-slim AS runtime
+WORKDIR /app
+# apt-get upgrade pulls Debian security fixes; package managers are removed
+RUN apt-get update && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends openssl tini \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
+ENV NODE_ENV=production MS1_PORT=7002
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/prisma ./prisma
+COPY scripts ./scripts
+USER node
+EXPOSE 7002
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD node -e "fetch('http://localhost:'+process.env.MS1_PORT+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+# tini forwards SIGTERM; exec replaces the shell so node is the signal target
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node dist/server.js"]
+\end{codefile}
+
+\begin{table}[H]
+\centering\small
+\caption{Container hardening applied to every image}
+\label{tab:hardening}
+\begin{tabularx}{\linewidth}{l L}
+\toprule
+\textbf{Practice} & \textbf{Implementation}\\
+\midrule
+Multi-stage builds & compilers, dev dependencies and source never reach the runtime image\\
+Non-root user & MS1 and Docs Portal run as \code{node}, MS2 as \code{appuser} (UID 1001)\\
+Minimal attack surface & npm, npx, yarn and corepack removed from the runtime images\\
+Patched base & \code{apt-get upgrade} during the build pulls Debian security fixes\\
+Built-in health checks & Docker \code{HEALTHCHECK} on \code{/health} for MS1 and MS2\\
+Proper init & \code{tini} as PID~1 for MS1, \code{exec} for MS2, so SIGTERM reaches the app\\
+Self-migrating & MS1 runs \code{prisma migrate deploy} before it listens\\
+Small build context & \code{.dockerignore} excludes \code{node_modules}, \code{.env*}, virtualenvs and test files\\
+Build-time configuration & Docs Portal takes \code{NEXT_PUBLIC_API_URL} as a build argument, because Next.js inlines it into the browser bundle\\
+Minimal runtime bundle & Next.js \code{output: 'standalone'} ships only the traced server files, with no \code{node_modules} tree (1.12\,GB $\rightarrow$ 467\,MB)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Infrastructure as Code with Terraform}
+\label{sec:terraform}
+Terraform (\path{devops/terraform/}) declares the complete runtime environment using the Docker provider: 1 network, 2 named volumes, 9 images (3 built from source and 6 pulled) and 9 containers, \textbf{21 resources} in total. Figure~\ref{fig:tfgraph} shows the dependency graph Terraform derives from it.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+  \node[box=muted] (vpg) at (0,2.2) {\textbf{volume}\\postgres-data};
+  \node[box=muted] (vrd) at (0,0.4) {\textbf{volume}\\redis-data};
+  \node[box=bluex] (pg) at (3.4,2.2) {\textbf{postgres:16}\\pg\_isready};
+  \node[box=redx] (rd) at (3.4,0.4) {\textbf{redis:7 (AOF)}\\redis-cli ping};
+  \node[box=brand] (m1) at (6.9,1.3) {\textbf{MS1}\\migrate $\rightarrow$ serve};
+  \node[box=cyanx] (m2) at (10.4,2.3) {\textbf{MS2}\\BullMQ worker};
+  \node[box=greenx] (dp) at (10.4,0.3) {\textbf{Docs Portal}\\next start};
+  \node[box=amberx] (j) at (3.4,-1.8) {\textbf{Jaeger}};
+  \node[box=amberx] (oc) at (6.9,-1.8) {\textbf{OTel Collector}};
+  \node[box=amberx] (pr) at (10.4,-1.8) {\textbf{Prometheus}};
+  \node[box=amberx] (gf) at (13.6,-1.8) {\textbf{Grafana}};
+  \draw[flow] (vpg) -- (pg); \draw[flow] (vrd) -- (rd);
+  \draw[flow=greenx,line width=1.3pt] (pg) -- node[lbl,above,sloped]{healthy} (m1);
+  \draw[flow=greenx,line width=1.3pt] (rd) -- node[lbl,below,sloped]{healthy} (m1);
+  \draw[flow] (m1) -- (m2); \draw[flow] (m1) -- (dp);
+  \draw[flow] (j) -- (oc); \draw[flow] (oc) -- (pr); \draw[flow] (pr) -- (gf);
+  \draw[dflow=amberx] (m1) -- node[lbl,right]{OTLP} (oc);
+\end{tikzpicture}}
+\caption{Terraform dependency graph: health-gated data tier, applications and observability}
+\label{fig:tfgraph}
+\end{figure}
+
+Notable engineering choices:
+\begin{itemize}
+  \item \textbf{Health-gated ordering:} PostgreSQL and Redis declare health checks and \code{wait = true}, so Terraform only creates MS1 once both report \emph{healthy}. MS2 opens its database pool at import time, so this ordering prevents start-up crashes.
+  \item \textbf{Change-aware rebuilds:} each built image has a \code{triggers} hash over its source files, so an image is rebuilt only when its code, lockfile or Dockerfile changes. This was observed during verification, when changing \code{ms1/Dockerfile} rebuilt only MS1.
+  \item \textbf{Secret handling:} every credential is a \code{sensitive} variable supplied through a git-ignored \code{terraform.tfvars}. Database credentials are URL-encoded with \code{urlencode()}, so passwords containing \code{@ : / \#} cannot corrupt the connection string.
+  \item \textbf{Configuration without bind mounts:} monitoring configs are injected with \code{upload} blocks, which keeps the module portable across Linux, macOS and Windows hosts.
+  \item \textbf{Toggleable observability:} a single \code{enable_monitoring} flag adds or removes the four monitoring containers and switches MS1 telemetry on or off.
+\end{itemize}
+
+\begin{codefile}{hcl}{devops/terraform/main.tf (excerpt)}
+resource "docker_image" "ms1" {
+  name         = "resumeproof/ms1:${var.image_tag}"
+  keep_locally = true
+  build { context = "${local.repo_root}/ms1" }
+  triggers = { src_hash = local.ms1_src_hash }   # rebuild only on source change
+}
+
+resource "docker_container" "postgres" {
+  name  = local.postgres_name
+  image = docker_image.postgres.image_id
+  healthcheck {
+    test     = ["CMD-SHELL", "pg_isready -U ${var.postgres_user} -d ${var.postgres_db}"]
+    interval = "5s"
+    retries  = 10
+  }
+  wait         = true        # MS1 is created only after this reports healthy
+  wait_timeout = 120
+}
+\end{codefile}
+
+% ---------------------------------------------------------------------
+\section{Kubernetes orchestration}
+\label{sec:k8s}
+The Kubernetes target (\path{devops/kubernetes/}) is managed with Kustomize and renders \textbf{15 objects}, all of which pass strict schema validation (Table~\ref{tab:verification}).
+
+\begin{table}[H]
+\centering\small
+\caption{Kubernetes resources}
+\label{tab:k8s}
+\begin{tabularx}{\linewidth}{l l L}
+\toprule
+\textbf{Workload} & \textbf{Kind} & \textbf{Configuration highlights}\\
+\midrule
+postgres & StatefulSet + headless Service & 1\,Gi PVC via \code{volumeClaimTemplates}, \code{PGDATA} subdirectory, \code{pg_isready} probes\\
+redis & Deployment + PVC + Service & 256\,Mi PVC, AOF persistence, \code{Recreate} strategy\\
+ms1-blue / ms1-green & 2 Deployments + NodePort 30702 & blue-green tracks; init containers wait for Postgres and Redis; startup, readiness and liveness probes\\
+ms2 & Deployment + ClusterIP & init containers wait for Postgres and Redis; probes on \code{/health}\\
+docs-portal & Deployment + NodePort 30300 & image built against the MS1 NodePort\\
+config & ConfigMap + generated Secret & \code{secretGenerator} hashes the Secret name, so a secret change rolls the pods\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Key design points:
+\begin{itemize}
+  \item \textbf{Init containers} (\code{pg_isready}, \code{redis-cli ping}) guarantee that dependencies are reachable before an application container starts, which avoids crash-loops on a cold cluster.
+  \item \textbf{Three kinds of probe:} a \code{startupProbe} allows up to 150\,s for migrations, a \code{readinessProbe} removes unready pods from Service endpoints, and a \code{livenessProbe} restarts hung processes.
+  \item \textbf{Dependent environment variables:} \code{DATABASE_URL} is assembled inside the pod from ConfigMap and Secret values (\code{\$(POSTGRES_PASSWORD)}), so the password exists in exactly one place.
+  \item \code{enableServiceLinks: false} stops Kubernetes from injecting Docker-link variables such as \code{MS1_PORT=tcp://...}, which would clash with the application's own \code{MS1_PORT}.
+  \item \textbf{Resource requests and limits} are set on every container, for predictable scheduling.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Advanced deployment strategy: blue-green}
+\label{sec:bluegreen}
+MS1 is the public entry point, so a bad release would take the whole product offline. It is therefore released with a \textbf{blue-green strategy} (Figure~\ref{fig:bluegreen}). Two identical Deployments, \code{ms1-blue} and \code{ms1-green}, exist side by side, and the \code{ms1} Service routes 100\% of traffic to whichever one its \code{track} selector names.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \node[box=ink,text width=2.6cm] (s1) at (2.1,2.3) {\textbf{Service ms1}\\selector track=blue};
+    \node[box=bluex] (b1) at (0,0) {\textbf{ms1-blue}\\v1 \textperiodcentered{} 1 replica\\LIVE};
+    \node[box=greenx,dashed] (g1) at (4.2,0) {\textbf{ms1-green}\\v2 \textperiodcentered{} scaled up\\smoke-tested};
+    \draw[flow=bluex,line width=1.4pt] (s1) -- node[lbl,left]{100\%} (b1);
+    \draw[dflow=muted] (s1) -- node[lbl,right]{0\%} (g1);
+    \node[font=\sffamily\small\bfseries,text=muted] at (2.1,-1.35) {1. Before switch};
+  \end{scope}
+  \draw[-{Stealth[length=3mm]},line width=2pt,draw=brand] (5.7,1.1) -- node[above,font=\sffamily\tiny\bfseries,text=brand,align=center]{patch\\selector} (7.3,1.1);
+  \begin{scope}[xshift=8.6cm]
+    \node[box=ink,text width=2.6cm] (s2) at (2.1,2.3) {\textbf{Service ms1}\\selector track=green};
+    \node[box=bluex,dashed] (b2) at (0,0) {\textbf{ms1-blue}\\v1 \textperiodcentered{} kept warm\\instant rollback};
+    \node[box=greenx] (g2) at (4.2,0) {\textbf{ms1-green}\\v2\\LIVE};
+    \draw[dflow=muted] (s2) -- node[lbl,left]{0\%} (b2);
+    \draw[flow=greenx,line width=1.4pt] (s2) -- node[lbl,right]{100\%} (g2);
+    \node[font=\sffamily\small\bfseries,text=muted] at (2.1,-1.35) {2. After switch};
+  \end{scope}
+\end{tikzpicture}
+\caption{Blue-green release of MS1: traffic moves atomically only after the new track passes its smoke test}
+\label{fig:bluegreen}
+\end{figure}
+
+The release script \path{devops/kubernetes/blue-green.sh} automates the full procedure:
+\begin{enumerate}
+  \item Read the live track from the Service selector, and pick the other track as the target.
+  \item \code{kubectl set image} on the idle track, scale it up, and wait for \code{rollout status}, which requires the readiness probes to pass.
+  \item Run an \textbf{in-pod smoke test} (\code{GET /health} must return \code{status: ok}).
+  \item Only on success, \code{kubectl patch} the Service selector. The switch is atomic and causes zero downtime.
+  \item If the smoke test fails, scale the idle track back to 0. The Service was never touched, so users never see the bad version.
+\end{enumerate}
+
+\begin{codefile}{bash}{devops/kubernetes/blue-green.sh (deploy path)}
+deploy)
+  IMAGE="${2:?usage: $0 deploy <image>}"
+  ACTIVE="$(active_track)"; IDLE="$(other_track "$ACTIVE")"
+  kc set image "deploy/ms1-$IDLE" ms1="$IMAGE"
+  scale_up "$IDLE"                      # scale + rollout status (readiness probes)
+  if ! smoke_test "$IDLE"; then         # in-pod GET /health
+    echo "smoke test failed: traffic stays on $ACTIVE" >&2
+    kc scale "deploy/ms1-$IDLE" --replicas=0
+    exit 1
+  fi
+  switch_to "$IDLE"                     # atomic Service selector patch
+  ;;
+rollback)                               # previous track is still warm
+  ACTIVE="$(active_track)"; PREVIOUS="$(other_track "$ACTIVE")"
+  scale_up "$PREVIOUS"; smoke_test "$PREVIOUS"; switch_to "$PREVIOUS"
+  ;;
+\end{codefile}
+
+\begin{keybox}[Why blue-green rather than a plain rolling update?]
+A rolling update mixes old and new versions during the rollout, and recovering means rolling forward again. Blue-green never serves a mixture: the switch is one atomic selector change, the new version is tested \emph{in production conditions} before it receives traffic, and \textbf{rollback is instant}, because the previous version is still running. For the gateway that fronts every client integration, this predictability is worth the temporary extra pod.
+\end{keybox}
+
+% ---------------------------------------------------------------------
+\section{Configuration management and verification with Ansible}
+\label{sec:ansible}
+The Ansible playbook (\path{devops/ansible/playbook.yml}) verifies a deployment for either target (\code{-e deploy_target=docker|kubernetes}):
+\begin{itemize}
+  \item \textbf{Docker target:} inspects each container's real state and health. Restarting containers are \emph{not} accepted, and checks retry for up to 2 minutes. It also runs \code{pg_isready} and \code{redis-cli ping}, and reads the queue depth.
+  \item \textbf{Kubernetes target:} waits on \code{kubectl rollout status} for all six workloads, including both blue-green tracks.
+  \item \textbf{Both targets:} asserts that MS1 and MS2 \code{/health} return \code{status: ok} and that the Docs Portal returns HTTP 200.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Monitoring, tracing and alerting}
+\label{sec:monitoring}
+MS1 is instrumented with the OpenTelemetry SDK: automatic HTTP instrumentation plus custom business metrics. Figure~\ref{fig:obs} shows how the telemetry flows.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+  \node[box=brand] (ms1) at (0,0) {\textbf{MS1}\\OpenTelemetry SDK};
+  \node[box=amberx] (col) at (3.6,0) {\textbf{OTel Collector}\\OTLP/HTTP :4318};
+  \node[box=redx] (prom) at (7.4,1.0) {\textbf{Prometheus}\\scrape :8889\\5 alert rules};
+  \node[box=cyanx] (jae) at (7.4,-1.0) {\textbf{Jaeger}\\traces};
+  \node[box=greenx] (gra) at (11.0,0) {\textbf{Grafana}\\8-panel dashboard};
+  \draw[flow=brand] (ms1) -- node[lbl,above]{metrics + traces} (col);
+  \draw[flow=amberx] (col) -- node[lbl,above,sloped]{metrics} (prom);
+  \draw[flow=amberx] (col) -- node[lbl,below,sloped]{traces} (jae);
+  \draw[flow=redx] (prom) -- (gra);
+  \draw[flow=cyanx] (jae) -- (gra);
+\end{tikzpicture}}
+\caption{Observability pipeline}
+\label{fig:obs}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Application metrics exported to Prometheus}
+\label{tab:metrics}
+\begin{tabularx}{\linewidth}{l L}
+\toprule
+\textbf{Metric} & \textbf{Meaning}\\
+\midrule
+\code{ms1_verify_submitted_total} & verification requests accepted (202)\\
+\code{ms1_verify_completed_total{result_status}} & results received from MS2, by status\\
+\code{ms1_verify_duration_ms_milliseconds_*} & end-to-end verification time (histogram)\\
+\code{ms1_auth_attempts_total{result}} & dashboard logins, success or failure\\
+\code{http_server_duration_milliseconds_*} & request rate, status codes and latency (auto-instrumented)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Prometheus alert rules}
+\label{tab:alerts}
+\begin{tabularx}{\linewidth}{l c L}
+\toprule
+\textbf{Alert} & \textbf{Severity} & \textbf{Condition}\\
+\midrule
+\code{MetricsPipelineDown} & critical & Collector not scrapeable for 1 minute\\
+\code{HighServerErrorRate} & critical & more than 5\% of responses are 5xx for 5 minutes\\
+\code{SlowApiResponses} & warning & p95 latency above 1\,s for 10 minutes\\
+\code{VerificationFailureSpike} & warning & more than 5 verifications end in \code{error} within 15 minutes\\
+\code{AuthFailureBurst} & warning & more than 20 failed logins in 5 minutes (brute-force signal)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Grafana dashboard \emph{ResumeProof \textperiodcentered{} Overview} is provisioned as code, together with its Prometheus and Jaeger data sources. Its eight panels cover verifications submitted and completed, failed logins, pipeline health, requests per second by status, p50/p95 API latency, end-to-end verification duration and the 5xx error ratio.
+
+\screenshot{grafana-dashboard}{Grafana dashboard ``ResumeProof \textperiodcentered{} Overview'' (optional screenshot)}
+
+% ---------------------------------------------------------------------
+\section{Logging}
+\label{sec:logging}
+All services log to \code{stdout}, following the twelve-factor model, and the container runtime collects the output. MS1 emits \textbf{structured JSON} through Winston. With telemetry enabled, every log line automatically carries the active \code{trace_id} and \code{span_id}, so an operator can jump from any log line straight to its distributed trace in Jaeger:
+
+\begin{terminal}{devops/evidence/06-log-trace-correlation.txt}
+{"level":"warn","message":"No webhook configured for client 7967e539-...",
+ "span_id":"90d970d3c845c2a4","timestamp":"2026-11-29T10:33:23.073Z",
+ "trace_flags":"01","trace_id":"69a64062bf93623c06dd51a12517e338"}
+\end{terminal}
+
+% ---------------------------------------------------------------------
+\section{Security (DevSecOps)}
+\label{sec:security}
+Security is enforced at every stage of the lifecycle, not added at the end.
+
+\begin{table}[H]
+\centering\small
+\caption{Security controls by lifecycle stage}
+\label{tab:security}
+\begin{tabularx}{\linewidth}{l L}
+\toprule
+\textbf{Stage} & \textbf{Control}\\
+\midrule
+Source & secrets excluded by \code{.gitignore}, only \code{*.example} templates committed\\
+CI & Trivy gate blocks images with fixable CRITICAL CVEs; least-privilege workflow token; protected \code{production} environment for deploys\\
+Build & multi-stage images, \code{apt-get upgrade}, package managers removed, \code{.dockerignore} keeps \code{.env} files out of the build context\\
+Runtime & non-root users; only MS1, Docs Portal and the observability UIs are published; data stores stay on the private network (optional \code{127.0.0.1}-only binding)\\
+Secrets & Terraform \code{sensitive} variables; Kubernetes \code{secretGenerator}; a single source for the database password\\
+Application & bcrypt-hashed API keys, JWT access and refresh rotation, Helmet + CORS, Zod validation, PDF magic-byte checks\\
+Service-to-service & \code{X-Internal-Secret} on MS2 $\rightarrow$ MS1 callbacks\\
+Integrations & HMAC-SHA256 webhook signatures (\code{x-rp-signature})\\
+Detection & \code{AuthFailureBurst} alert for brute-force attempts\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The security gate proved its value during verification. Its first run failed two of the three images with \textbf{16 CRITICAL findings (10 distinct CVEs)}, blocking them from shipping. Every one was remediated rather than suppressed (\S\ref{sec:defects}, \path{devops/evidence/08-trivy-before-remediation.txt}), and the final images report zero critical findings.
+
+% =====================================================================
+\chapter{Testing and Verification}
+\label{ch:testing}
+% =====================================================================
+
+\section{Strategy}
+Each layer of the platform was verified by \emph{executing} it. The test environment used a separate Terraform name prefix and separate ports, so it could not interfere with any existing setup, and it was destroyed afterwards. External AI and GitHub credentials were deliberately dummy values. This exercises the complete distributed flow, including the pipeline's error path, without spending API quota.
+
+\begin{table}[H]
+\centering\small
+\caption{Verification results}
+\label{tab:verification}
+\begin{tabularx}{\linewidth}{L l}
+\toprule
+\textbf{Check} & \textbf{Result}\\
+\midrule
+\code{terraform validate}, \code{terraform fmt -check} (Terraform 1.9.8) & \pass\\
+\code{terraform apply}: 21 resources created, 9 containers running & \pass\\
+Prisma migrations applied, 12 tables created (password containing \code{@ : / \#}) & \pass\\
+End-to-end job: MS1 $\rightarrow$ Redis $\rightarrow$ MS2 $\rightarrow$ PostgreSQL $\rightarrow$ MS1 callback (HTTP 200) & \pass\\
+Admin seeding inside the running container & \pass\\
+Telemetry: generated traffic reproduced exactly in Prometheus & \pass\\
+Traces received by Jaeger for \code{ms1-gateway} & \pass\\
+5/5 Prometheus alert rules loaded, health \code{ok} & \pass\\
+Grafana dashboard provisioned (8 panels), live query through Grafana & \pass\\
+Graceful shutdown: MS1, MS2, Docs Portal (exit 0/143, about 1\,s) & \pass\\
+Kubernetes manifests: \code{kubeconform -strict}, 15/15 valid & \pass\\
+\code{shellcheck blue-green.sh}, \code{actionlint ci-cd.yml} & \pass\\
+\texttt{ansible-playbook -{}-syntax-check} & \pass\\
+Trivy CRITICAL gate on all three images: 16 findings $\rightarrow$ 0 after remediation & \pass\\
+Docs Portal on Next.js 15 (standalone): build, all 10 routes return 200, non-root, 467\,MB & \pass\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{End-to-end verification job}
+\label{sec:e2e}
+A verification request was submitted through the public API. MS2's log shows the complete distributed path. Because the dummy Groq and GitHub keys return 401, the fail-safe \code{terminal_error} route is exercised, a result is still written, and MS1 is still called back successfully:
+
+\begin{terminal}{devops/evidence/04-ms2-pipeline.txt (excerpt)}
+[INFO]  job_consumer: Received job ID: 1, Name: verify
+[INFO]  db_service: Database connection pool initialized.
+[INFO]  verification_orchestrator: Invoking verification graph for Transaction ID: 3ae878b0-...
+[INFO]  db_service: Transaction 3ae878b0-... status updated to processing
+[ERROR] resume_extractor: Error extracting resume claims: Error code: 401 (invalid_api_key)
+[ERROR] verification_orchestrator: Terminal error node invoked. Error: 401 Bad credentials
+[INFO]  httpx: HTTP Request: POST http://rptest-ms1:7002/internal/result "HTTP/1.1 200 OK"
+[INFO]  db_service: Transaction 3ae878b0-... status updated to failed
+[INFO]  job_consumer: Result details: {'confidenceScore': 0, 'status': 'error', 'flags': ['PIPELINE_ERROR']}
+\end{terminal}
+
+\section{Monitoring verification}
+Known traffic was generated against MS1: 20 health checks, 3 failed logins, 1 unknown route and 2 verification submissions. Prometheus reported exactly the expected counts, which proves the whole telemetry pipeline end to end (SDK $\rightarrow$ Collector $\rightarrow$ Prometheus):
+
+\begin{terminal}{devops/evidence/05-monitoring.txt (excerpt)}
+> ms1_verify_submitted_total           => 2
+> ms1_verify_completed_total{result_status="error"} => 2
+> ms1_auth_attempts_total{result="failure"}         => 3
+> http_server_duration_milliseconds_count by status
+     POST 202 => 2    POST 401 => 3    GET 404 => 1    POST 200 => 2 (internal callbacks)
+> alert rules: MetricsPipelineDown | HighServerErrorRate | SlowApiResponses |
+               VerificationFailureSpike | AuthFailureBurst   -> health: ok
+> jaeger services: ["ms1-gateway"]
+\end{terminal}
+
+\section{Defects found and fixed through verification}
+\label{sec:defects}
+Running the platform, rather than only reading it, exposed twelve real defects. Each one was diagnosed to its root cause, fixed and re-verified.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.5cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{4.4cm}}
+\caption{Defects discovered by verification}\label{tab:defects}\\
+\toprule
+\textbf{\#} & \textbf{Symptom} & \textbf{Root cause} & \textbf{Fix}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Symptom} & \textbf{Root cause} & \textbf{Fix}\\
+\midrule
+\endhead
+1 & \code{docker stop} took 10\,s and ended in SIGKILL (exit 137) & \code{sh -c} was PID~1 and never forwarded SIGTERM & \code{exec} in CMD\\
+2 & MS1 was still SIGKILLed after fix 1 & Node as PID~1 ignores SIGTERM when no handler is installed & \code{tini} as entrypoint\\
+3 & MS1 SIGKILLed again with telemetry enabled & the OpenTelemetry SIGTERM handler flushed but never exited & \code{process.exit(0)} after flush\\
+4 & MS2 could crash-loop on a cold Kubernetes start & DB pool opened at import, with no dependency wait & init containers for Postgres and Redis\\
+5 & Injected \code{MS1_PORT=tcp://...} clashed with app config & Kubernetes service links & \code{enableServiceLinks: false}\\
+6 & Ansible passed with a crash-looping container & name match on \code{docker ps} & inspect real state and health\\
+7 & Passwords with \code{@ : /} broke \code{DATABASE_URL} & credentials not URL-encoded & \code{urlencode()} in Terraform\\
+8 & \code{terraform init} could not verify the provider on Windows & lockfile held Linux checksums only & multi-platform lock\\
+9 & Progress line missing from an SVG diagram & zero-height filter region on a straight line & user-space filter region\\
+10 & Trivy: 5 CRITICAL Debian CVEs (perl, gnutls) & unpatched base image packages & \code{apt-get upgrade}\\
+11 & Trivy: CRITICAL CVEs in \code{tar} and \code{proxy-addr} & npm bundled in the runtime image; old lockfile pin & removed package managers; bumped to 2.0.8\\
+12 & Trivy: 3 CRITICAL Next.js RCE advisories & Next.js 14 has no patched release & upgraded to Next.js 15.5.29 + React 19\\
+\end{longtable}
+}
+
+\begin{bugbox}[Defect 3 in detail: a shutdown bug hidden by configuration]
+The SIGTERM handler in \path{ms1/src/config/telemetry.ts} only runs when telemetry is enabled, so the bug was invisible until monitoring was switched on. Measured before the fix: \code{exit=137} (killed). After adding \code{process.exit(0)} in a \code{finally} block: \code{exit=0} in about 1\,s, with \code{[OTel] SDK shut down cleanly.} logged first. Clean shutdown matters because Kubernetes and the blue-green switch terminate pods routinely.
+\end{bugbox}
+
+% =====================================================================
+\chapter{Results and Discussion}
+\label{ch:results}
+% =====================================================================
+
+\section{Container images}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.82\linewidth, height=4.2cm, bar width=11pt,
+  xmin=0, xmax=850, xlabel={image size (MB)},
+  symbolic y coords={ms2,docs-portal,ms1}, ytick=data,
+  nodes near coords, nodes near coords align={horizontal},
+  every node near coord/.append style={font=\sffamily\scriptsize},
+  tick label style={font=\sffamily\scriptsize}, label style={font=\sffamily\scriptsize},
+  axis lines*=left, enlarge y limits=0.25, xmajorgrids, grid style={line,dashed}]
+\addplot[fill=brand!80,draw=brand] coordinates {(\SizeMsTwo,ms2) (\SizeDocs,docs-portal) (\SizeMsOne,ms1)};
+\end{axis}
+\end{tikzpicture}
+\caption{Runtime image sizes, built from source}
+\label{fig:sizes}
+\end{figure}
+The Python worker is the smallest image because \code{python:3.12-slim} carries no JavaScript runtime. MS1 is the largest because it keeps the Prisma CLI and engines, so it can apply migrations on start. The Docs Portal was originally \textbf{1.12\,GB} after the security upgrade to Next.js 15. Switching to Next.js \emph{standalone output}, which copies only the server files the build actually traces, reduced it to \textbf{467\,MB}, a \textbf{58\% reduction}, with all routes still returning HTTP 200 and zero critical CVEs.
+
+\section{Graceful shutdown}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.82\linewidth, height=3.6cm, bar width=12pt,
+  xmin=0, xmax=12, xlabel={time to stop MS1 (s)},
+  symbolic y coords={after: tini as PID 1,before: sh as PID 1}, ytick=data,
+  nodes near coords, every node near coord/.append style={font=\sffamily\scriptsize},
+  tick label style={font=\sffamily\scriptsize}, label style={font=\sffamily\scriptsize},
+  axis lines*=left, enlarge y limits=0.45, xmajorgrids, grid style={line,dashed}]
+\addplot[fill=redx!75,draw=redx] coordinates {(10,before: sh as PID 1)};
+\addplot[fill=greenx!80,draw=greenx] coordinates {(1,after: tini as PID 1)};
+\end{axis}
+\end{tikzpicture}
+\caption{Container stop time before and after the signal-handling fixes (10$\times$ faster, clean exit)}
+\label{fig:shutdown}
+\end{figure}
+Before the fix, every deployment, scale-down or blue-green retirement waited the full 10-second grace period and then killed MS1 mid-request. After the fix, MS1 stops in about 1\,s with a clean exit code, flushing its telemetry first.
+
+\section{Observed API traffic}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, width=0.8\linewidth, height=5cm, bar width=18pt,
+  ymin=0, ymax=4, ytick={0,1,2,3,4}, ylabel={responses},
+  symbolic x coords={POST 202,POST 401,GET 404,POST 200}, xtick=data,
+  nodes near coords, every node near coord/.append style={font=\sffamily\scriptsize},
+  tick label style={font=\sffamily\scriptsize}, label style={font=\sffamily\scriptsize},
+  axis lines*=left, ymajorgrids, grid style={line,dashed}, enlarge x limits=0.15]
+\addplot[fill=cyanx!75,draw=cyanx] coordinates {(POST 202,2) (POST 401,3) (GET 404,1) (POST 200,2)};
+\end{axis}
+\end{tikzpicture}
+\caption{MS1 business responses by status code as recorded by Prometheus (health-check GETs omitted for scale)}
+\label{fig:traffic}
+\end{figure}
+The counts match the generated traffic exactly: 2 accepted verifications (202), 3 rejected logins (401) and 1 unknown route (404). The chart omits the 40 successful health-check \code{GET}s, which are the 20 scripted checks plus Docker's own \code{HEALTHCHECK} probes accumulated over the container's uptime, and the two \code{POST 200}s are MS2's internal result callbacks. This shows that the telemetry pipeline neither loses nor invents data.
+
+\section{Discussion}
+\begin{itemize}
+  \item \textbf{Automation coverage:} from \code{git push} onwards, building, validation, scanning, publishing and deployment are fully automated. The only manual decision left is when to release to production, which is deliberate.
+  \item \textbf{Recoverability:} blue-green keeps the previous version running, so rollback takes seconds. Health-gated start-up and init containers make cold starts deterministic.
+  \item \textbf{Security gate effectiveness:} the gate stopped 16 critical findings (10 distinct CVEs) from shipping. Fixing them, rather than suppressing them, also hardened the images by removing unused package managers.
+  \item \textbf{Value of executing the platform:} twelve defects were found only by running the system. Several of them, especially the shutdown bugs, would have caused failed or slow deployments in production.
+\end{itemize}
+
+% =====================================================================
+\chapter{Reproducibility: Execution Steps}
+\label{ch:repro}
+% =====================================================================
+
+\section{Docker environment with Terraform}
+\begin{codefile}{bash}{one-command deployment}
+cd devops/terraform
+cp terraform.tfvars.example terraform.tfvars   # fill in secrets (git-ignored)
+# Windows: docker_host = "npipe:////./pipe/docker_engine"
+terraform init
+terraform apply                                # 21 resources, health-gated
+docker exec resumeproof-ms1 node scripts/seedAdmin.js   # first run only
+\end{codefile}
+
+\begin{table}[H]
+\centering\small
+\caption{Endpoints after \texttt{terraform apply}}
+\begin{tabularx}{\linewidth}{l l L}
+\toprule
+\textbf{Service} & \textbf{URL} & \textbf{Notes}\\
+\midrule
+MS1 API & \url{http://localhost:7002/health} & public REST API\\
+MS2 & \url{http://localhost:3002/health} & worker health\\
+Docs Portal & \url{http://localhost:3000} & client dashboard\\
+Grafana & \url{http://localhost:3030} & user \code{admin}, password from \code{grafana_admin_password}\\
+Prometheus & \url{http://localhost:9090} & targets, rules, PromQL\\
+Jaeger & \url{http://localhost:16686} & traces for \code{ms1-gateway}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kubernetes}
+\begin{codefile}{bash}{cluster deployment and blue-green release}
+docker build -t resumeproof/ms1:latest ms1
+docker build -t resumeproof/ms2:latest ms2
+docker build -t resumeproof/docs-portal:k8s \
+  --build-arg NEXT_PUBLIC_API_URL=http://localhost:30702 docs-portal
+cp devops/kubernetes/secrets.env.example devops/kubernetes/secrets.env
+kubectl apply -k devops/kubernetes
+devops/kubernetes/blue-green.sh status
+devops/kubernetes/blue-green.sh deploy ghcr.io/<owner>/resumeproof-ms1:sha-<commit>
+devops/kubernetes/blue-green.sh rollback    # if needed
+\end{codefile}
+
+\section{Verification}
+\begin{codefile}{bash}{post-deployment checks}
+ansible-playbook -i devops/ansible/inventory.ini devops/ansible/playbook.yml
+ansible-playbook -i devops/ansible/inventory.ini devops/ansible/playbook.yml \
+  -e deploy_target=kubernetes
+\end{codefile}
+
+\section{CI/CD}
+The workflow runs automatically on every push and pull request. To deploy, open \emph{Actions $\rightarrow$ CI/CD $\rightarrow$ Run workflow}, tick \code{deploy}, and add a base64-encoded kubeconfig as the \code{KUBE_CONFIG} repository secret.
+
+\screenshot{github-actions-run}{GitHub Actions run of the CI/CD workflow (optional screenshot)}
+
+% =====================================================================
+\chapter{Conclusion}
+\label{ch:conclusion}
+% =====================================================================
+
+\section{Summary}
+This capstone delivered a complete, end-to-end DevOps automation platform for ResumeProof, a real multi-service application spanning Node.js, Python, Next.js, PostgreSQL and Redis. Every capability required by the brief is implemented and traceable (Table~\ref{tab:trace}):
+\begin{itemize}
+  \item version control with a conventional, incremental history;
+  \item a GitHub Actions CI/CD pipeline with a vulnerability gate and immutable image publishing;
+  \item hardened multi-stage containers;
+  \item Terraform infrastructure as code (21 resources, health-gated);
+  \item Kubernetes orchestration with probes, init containers and persistent storage;
+  \item a blue-green deployment strategy with smoke tests and instant rollback;
+  \item observability through OpenTelemetry, Prometheus, Jaeger and Grafana, with five alert rules;
+  \item structured, trace-correlated logging;
+  \item security at every stage of the lifecycle;
+  \item an Ansible verification playbook.
+\end{itemize}
+
+The platform was proven by running it. The verification found and fixed twelve real defects and blocked ten distinct critical vulnerabilities, which shows the practical value of the DevOps principle that automation must be verified in production-like conditions.
+
+\section{Limitations}
+\begin{itemize}
+  \item The Kubernetes manifests and the blue-green script are statically verified (strict schema validation, shellcheck) but were not executed against a live cluster in this work. The same images and configuration were exercised end to end on the Terraform target.
+  \item The GitHub Actions workflow has been verified job by job with the same tools locally. Its first hosted run happens on the next push to GitHub.
+  \item The services have no automated unit-test suites yet. The pipeline gates on compilation, type checking, linting and infrastructure validation.
+  \item Monitoring covers MS1, the public entry point. MS2 exposes health but not yet custom metrics.
+\end{itemize}
+
+\section{Future work}
+\begin{enumerate}
+  \item Add unit and integration test suites to the CI jobs, and an end-to-end test of the verification lifecycle.
+  \item Extend the blue-green process to canary releases weighted by Prometheus error-rate analysis.
+  \item Instrument MS2 with OpenTelemetry, and add Postgres and Redis exporters.
+  \item Route alerts through Alertmanager to email or chat.
+  \item Add policy-as-code (for example OPA Gatekeeper) and image signing (Cosign) to the supply chain.
+  \item Manage the Kubernetes cluster itself with Terraform or GitOps (Argo CD).
+\end{enumerate}
+
+% =====================================================================
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+% =====================================================================
+\sloppy
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.2em]
+  \item Docker Documentation, \emph{Multi-stage builds} and \emph{Dockerfile reference}. \url{https://docs.docker.com/}
+  \item Kubernetes Documentation, \emph{Configure Liveness, Readiness and Startup Probes}; \emph{Init Containers}; \emph{Kustomize}. \url{https://kubernetes.io/docs/}
+  \item HashiCorp, \emph{Terraform Language Documentation}; Terraform Registry, \emph{kreuzwerker/docker provider}. \url{https://developer.hashicorp.com/terraform}
+  \item GitHub Docs, \emph{GitHub Actions: workflow syntax}; \emph{Working with the Container registry}. \url{https://docs.github.com/actions}
+  \item Red Hat, \emph{Ansible Documentation}. \url{https://docs.ansible.com/}
+  \item OpenTelemetry, \emph{OpenTelemetry Collector} and \emph{JavaScript SDK}. \url{https://opentelemetry.io/docs/}
+  \item Prometheus, \emph{Alerting rules} and \emph{PromQL}. \url{https://prometheus.io/docs/}
+  \item Grafana Labs, \emph{Provisioning Grafana}. \url{https://grafana.com/docs/grafana/latest/administration/provisioning/}
+  \item Jaeger, \emph{Jaeger Documentation}. \url{https://www.jaegertracing.io/docs/}
+  \item Aqua Security, \emph{Trivy Documentation}. \url{https://trivy.dev/}
+  \item M. Fowler, \emph{BlueGreenDeployment}, martinfowler.com, 2010. \url{https://martinfowler.com/bliki/BlueGreenDeployment.html}
+  \item A. Wiggins, \emph{The Twelve-Factor App}. \url{https://12factor.net/}
+  \item Conventional Commits 1.0.0. \url{https://www.conventionalcommits.org/}
+\end{enumerate}
+
+% =====================================================================
+\appendix
+\chapter{Repository Structure}
+\label{app:tree}
+% =====================================================================
+\begin{codefile}[numbers=none]{plain}{repository layout}
+.
+|-- .github/workflows/ci-cd.yml      CI/CD pipeline
+|-- ms1/                             API gateway (Express, Prisma, BullMQ) + Dockerfile
+|-- ms2/                             Verification worker (FastAPI, LangGraph) + Dockerfile
+|-- docs-portal/                     Next.js client dashboard + Dockerfile
+|-- hiring-portal/                   Recruiter demo client
+|-- demo-portal/                     Integration demo (React + Express)
+|-- devops/
+|   |-- terraform/                   21-resource Docker stack (IaC)
+|   |-- kubernetes/                  Kustomize manifests + blue-green.sh
+|   |-- ansible/                     Verification playbook
+|   |-- monitoring/                  OTel Collector, Prometheus, alerts, Grafana
+|   |-- evidence/                    Captured verification outputs
+|   `-- README.md                    DevOps runbook
+|-- assets/readme/                   Animated architecture visuals
+|-- docker-compose.yml               Local development Redis
+`-- README.md                        Project documentation
+\end{codefile}
+
+\chapter{Prometheus Alert Rules}
+\begin{codefile}{yaml}{devops/monitoring/alerts.yml}
+groups:
+  - name: resumeproof
+    rules:
+      - alert: MetricsPipelineDown
+        expr: up{job="otel-collector"} == 0
+        for: 1m
+        labels: { severity: critical }
+      - alert: HighServerErrorRate
+        expr: |
+          sum(rate(http_server_duration_milliseconds_count{http_status_code=~"5.."}[5m]))
+            / sum(rate(http_server_duration_milliseconds_count[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical }
+      - alert: SlowApiResponses
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_server_duration_milliseconds_bucket[5m]))) > 1000
+        for: 10m
+        labels: { severity: warning }
+      - alert: VerificationFailureSpike
+        expr: sum(increase(ms1_verify_completed_total{result_status="error"}[15m])) > 5
+        labels: { severity: warning }
+      - alert: AuthFailureBurst
+        expr: sum(increase(ms1_auth_attempts_total{result="failure"}[5m])) > 20
+        labels: { severity: warning }
+\end{codefile}
+
+\end{document}

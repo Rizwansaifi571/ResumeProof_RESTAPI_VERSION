@@ -15,6 +15,7 @@ resources:
   - postgres.yaml
   - redis.yaml
   - ms1-deployment.yaml
+  - ms1-green-deployment.yaml
   - ms1-service.yaml
   - ms2-deployment.yaml
   - ms2-service.yaml

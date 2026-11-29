@@ -1,0 +1,12 @@
+# docker ps after the final terraform apply (isolated test stack)
+
+NAMES                   IMAGE          STATUS
+rptest-docs-portal      9d5d7e735267   Up About a minute
+rptest-ms1              e06619a97508   Up 9 minutes (healthy)
+rptest-grafana          d5133220d770   Up 19 minutes
+rptest-prometheus       f6639335d34a   Up 19 minutes
+rptest-otel-collector   a2a52e43c1a8   Up 23 minutes
+rptest-jaeger           836e9b69c88a   Up 23 minutes
+rptest-ms2              8da27d0ba97d   Up 23 minutes (healthy)
+rptest-postgres         f2f98726820d   Up 23 minutes (healthy)
+rptest-redis            7f7d30b7fdd0   Up 23 minutes (healthy)

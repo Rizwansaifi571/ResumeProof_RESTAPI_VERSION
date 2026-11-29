@@ -13,6 +13,8 @@ smtp_pass = "mailtrap-password"
 admin_email    = "admin@example.com"
 admin_password = "change-me"
 
+grafana_admin_password = "change-me"
+
 groq_api_key = "gsk_..."
 github_token = "ghp_..."
 

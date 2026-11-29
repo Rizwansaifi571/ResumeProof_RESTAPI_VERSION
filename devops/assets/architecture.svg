@@ -150,7 +150,7 @@
       <rect x="306" y="486" width="28" height="28" rx="8" fill="#34D399" fill-opacity=".16" stroke="#34D399" stroke-opacity=".5"/>
       <text x="320" y="505" text-anchor="middle" font-size="13" font-weight="800" fill="#34D399">D</text>
       <text class="t" x="344" y="506">Docs Portal</text>
-      <text class="s" x="306" y="536">Next.js 14 dashboard</text>
+      <text class="s" x="306" y="536">Next.js 15 dashboard</text>
       <rect x="306" y="544" width="50" height="18" rx="9" fill="#34D399" fill-opacity=".14"/>
       <text class="mono m" x="314" y="557" fill="#6EE7B7">:3000</text>
       <circle cx="464" cy="488" r="4" fill="#34D399"/>

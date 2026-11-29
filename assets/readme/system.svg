@@ -123,7 +123,7 @@
       <rect x="294" y="60" width="26" height="26" rx="7" fill="#34D399" fill-opacity=".16" stroke="#34D399" stroke-opacity=".5"/>
       <text x="307" y="78" text-anchor="middle" font-size="12" font-weight="800" fill="#34D399">P</text>
       <text class="t" x="330" y="79">Docs Portal</text>
-      <text class="s" x="294" y="112">Next.js 14 · keys · usage</text>
+      <text class="s" x="294" y="112">Next.js 15 · keys · usage</text>
       <circle cx="455" cy="62" r="4" fill="#34D399"/><circle class="ping" cx="455" cy="62" r="4" fill="none" stroke="#34D399" stroke-width="1.5"/>
     </g>
 

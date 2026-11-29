@@ -1,0 +1,26 @@
+# MS2 processing one verification job end to end (docker logs rptest-ms2)
+# Groq/GitHub returned 401 because the test stack used dummy API keys,
+# which exercises the pipeline's terminal_error path and the MS1 callback.
+
+2026-11-29 10:10:32,845 [INFO] main: Launching job consumer background task...
+2026-11-29 10:10:32,845 [INFO] job_consumer: Initializing BullMQ job consumer worker...
+2026-11-29 10:10:32,867 [INFO] job_consumer: BullMQ job consumer worker started.
+2026-11-29 10:11:45,810 [INFO] job_consumer: Received job ID: 1, Name: verify
+2026-11-29 10:11:45,810 [INFO] job_consumer: Job payload data: {'transactionId': '3ae878b0-7faa-4cbe-80d3-16130c10f4da'}
+2026-11-29 10:11:45,872 [INFO] db_service: Database connection pool initialized.
+2026-11-29 10:11:45,875 [INFO] verification_orchestrator: Invoking verification graph for Transaction ID: 3ae878b0-7faa-4cbe-80d3-16130c10f4da
+2026-11-29 10:11:45,879 [INFO] db_service: Transaction 3ae878b0-7faa-4cbe-80d3-16130c10f4da status updated to processing
+2026-11-29 10:11:46,047 [ERROR] resume_extractor: Error extracting resume claims: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}
+2026-11-29 10:11:46,385 [ERROR] github_analyzer: GitHub API error verifying user octocat: 401 {"message": "Bad credentials", "documentation_url": "https://docs.github.com/rest", "status": "401"}
+2026-11-29 10:11:46,385 [ERROR] verification_orchestrator: Error in fetch_github: 401 {"message": "Bad credentials", "documentation_url": "https://docs.github.com/rest", "status": "401"}
+2026-11-29 10:11:46,386 [ERROR] verification_orchestrator: Terminal error node invoked. Error: 401 {"message": "Bad credentials", "documentation_url": "https://docs.github.com/rest", "status": "401"}
+2026-11-29 10:11:46,405 [INFO] httpx: HTTP Request: POST http://rptest-ms1:7002/internal/result "HTTP/1.1 200 OK"
+2026-11-29 10:11:46,407 [INFO] db_service: Transaction 3ae878b0-7faa-4cbe-80d3-16130c10f4da status updated to failed
+2026-11-29 10:11:46,409 [INFO] job_consumer: Verification completed for job 1!
+2026-11-29 10:11:46,409 [INFO] job_consumer: Result details: {'confidenceScore': 0, 'status': 'error', 'flags': ['PIPELINE_ERROR']}
+2026-11-29 10:11:46,412 [INFO] job_consumer: Received job ID: 2, Name: verify
+2026-11-29 10:11:46,412 [INFO] job_consumer: Job payload data: {'transactionId': '9f373fc3-0ae1-43de-bd5f-efd2786a2f3a'}
+2026-11-29 10:11:46,413 [INFO] verification_orchestrator: Invoking verification graph for Transaction ID: 9f373fc3-0ae1-43de-bd5f-efd2786a2f3a
+2026-11-29 10:11:46,415 [INFO] db_service: Transaction 9f373fc3-0ae1-43de-bd5f-efd2786a2f3a status updated to processing
+2026-11-29 10:11:46,486 [ERROR] resume_extractor: Error extracting resume claims: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}
+2026-11-29 10:11:46,960 [ERROR] github_analyzer: GitHub API error verifying user octocat: 401 {"message": "Bad credentials", "documentation_url": "https://docs.github.com/rest", "status": "401"}

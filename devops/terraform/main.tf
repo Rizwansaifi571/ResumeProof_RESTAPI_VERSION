@@ -235,7 +235,8 @@ resource "docker_container" "ms1" {
     "SMTP_FROM=${var.smtp_from}",
     "ADMIN_EMAIL=${var.admin_email}",
     "ADMIN_PASSWORD=${var.admin_password}",
-    "OTEL_ENABLED=false",
+    "OTEL_ENABLED=${var.enable_monitoring}",
+    "OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318",
   ]
 
   ports {
@@ -300,4 +301,145 @@ resource "docker_container" "docs_portal" {
   }
 
   depends_on = [docker_container.ms1]
+}
+
+# ---------------------------------------------------------------------------
+# Observability: OpenTelemetry Collector → Prometheus + Jaeger → Grafana
+# MS1 pushes OTLP metrics and traces; Prometheus scrapes the collector.
+# ---------------------------------------------------------------------------
+
+locals {
+  monitoring    = var.enable_monitoring ? 1 : 0
+  monitoring_fs = "${path.module}/../monitoring"
+}
+
+resource "docker_image" "otel_collector" {
+  count        = local.monitoring
+  name         = "otel/opentelemetry-collector-contrib:0.111.0"
+  keep_locally = true
+}
+
+resource "docker_image" "prometheus" {
+  count        = local.monitoring
+  name         = "prom/prometheus:v2.54.1"
+  keep_locally = true
+}
+
+resource "docker_image" "jaeger" {
+  count        = local.monitoring
+  name         = "jaegertracing/all-in-one:1.62.0"
+  keep_locally = true
+}
+
+resource "docker_image" "grafana" {
+  count        = local.monitoring
+  name         = "grafana/grafana:11.2.2"
+  keep_locally = true
+}
+
+resource "docker_container" "jaeger" {
+  count   = local.monitoring
+  name    = "${var.name_prefix}-jaeger"
+  image   = docker_image.jaeger[0].image_id
+  restart = "unless-stopped"
+
+  env = ["COLLECTOR_OTLP_ENABLED=true"]
+
+  ports {
+    internal = 16686
+    external = var.jaeger_host_port
+  }
+
+  networks_advanced {
+    name    = docker_network.resumeproof.name
+    aliases = ["jaeger"]
+  }
+}
+
+resource "docker_container" "otel_collector" {
+  count   = local.monitoring
+  name    = "${var.name_prefix}-otel-collector"
+  image   = docker_image.otel_collector[0].image_id
+  restart = "unless-stopped"
+
+  upload {
+    file    = "/etc/otelcol-contrib/config.yaml"
+    content = file("${local.monitoring_fs}/otel-collector.yaml")
+  }
+
+  networks_advanced {
+    name    = docker_network.resumeproof.name
+    aliases = ["otel-collector"]
+  }
+
+  depends_on = [docker_container.jaeger]
+}
+
+resource "docker_container" "prometheus" {
+  count   = local.monitoring
+  name    = "${var.name_prefix}-prometheus"
+  image   = docker_image.prometheus[0].image_id
+  restart = "unless-stopped"
+
+  upload {
+    file    = "/etc/prometheus/prometheus.yml"
+    content = file("${local.monitoring_fs}/prometheus.yml")
+  }
+
+  upload {
+    file    = "/etc/prometheus/alerts.yml"
+    content = file("${local.monitoring_fs}/alerts.yml")
+  }
+
+  ports {
+    internal = 9090
+    external = var.prometheus_host_port
+  }
+
+  networks_advanced {
+    name    = docker_network.resumeproof.name
+    aliases = ["prometheus"]
+  }
+
+  depends_on = [docker_container.otel_collector]
+}
+
+resource "docker_container" "grafana" {
+  count   = local.monitoring
+  name    = "${var.name_prefix}-grafana"
+  image   = docker_image.grafana[0].image_id
+  restart = "unless-stopped"
+
+  env = [
+    "GF_SECURITY_ADMIN_USER=admin",
+    "GF_SECURITY_ADMIN_PASSWORD=${var.grafana_admin_password}",
+    "GF_USERS_ALLOW_SIGN_UP=false",
+  ]
+
+  upload {
+    file    = "/etc/grafana/provisioning/datasources/datasources.yml"
+    content = file("${local.monitoring_fs}/grafana/datasources.yml")
+  }
+
+  upload {
+    file    = "/etc/grafana/provisioning/dashboards/dashboards.yml"
+    content = file("${local.monitoring_fs}/grafana/dashboards.yml")
+  }
+
+  upload {
+    file    = "/var/lib/grafana/dashboards/resumeproof.json"
+    content = file("${local.monitoring_fs}/grafana/resumeproof-dashboard.json")
+  }
+
+  ports {
+    internal = 3000
+    external = var.grafana_host_port
+  }
+
+  networks_advanced {
+    name    = docker_network.resumeproof.name
+    aliases = ["grafana"]
+  }
+
+  depends_on = [docker_container.prometheus]
 }

@@ -1,0 +1,4 @@
+# Structured JSON log lines from MS1 with trace correlation (trace_id/span_id)
+
+{"level":"warn","message":"No webhook configured for client 7967e539-3784-4a47-9c72-d442050e9582","span_id":"90d970d3c845c2a4","timestamp":"2026-11-29T10:33:23.073Z","trace_flags":"01","trace_id":"69a64062bf93623c06dd51a12517e338"}
+{"level":"warn","message":"No webhook configured for client 7967e539-3784-4a47-9c72-d442050e9582","span_id":"579a4d5a3febafe4","timestamp":"2026-11-29T10:33:23.658Z","trace_flags":"01","trace_id":"846f63d8dc0706cf1dac0e8befde9c5c"}

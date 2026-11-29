@@ -13,7 +13,7 @@
 <img src="https://img.shields.io/badge/Redis-7%20%C2%B7%20BullMQ-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis 7"/>
 <img src="https://img.shields.io/badge/Node.js-20-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 20"/>
 <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12"/>
-<img src="https://img.shields.io/badge/Next.js-14-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 14"/>
+<img src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 15"/>
 <a href="#verification-status"><img src="https://img.shields.io/badge/status-verified%20end--to--end-34D399?style=flat-square" alt="Verified end to end"/></a>
 
 <br/><br/>
@@ -22,6 +22,9 @@
 **[Request lifecycle](#request-lifecycle)** &nbsp;·&nbsp;
 **[Terraform](#deploy-with-terraform)** &nbsp;·&nbsp;
 **[Kubernetes](#deploy-to-kubernetes)** &nbsp;·&nbsp;
+**[Blue-green](#blue-green-releases)** &nbsp;·&nbsp;
+**[Monitoring](#monitoring-and-alerting)** &nbsp;·&nbsp;
+**[CI/CD](#cicd-pipeline)** &nbsp;·&nbsp;
 **[Ansible](#verify-with-ansible)** &nbsp;·&nbsp;
 **[Results](#verification-status)** &nbsp;·&nbsp;
 **[Reference](#reference)**
@@ -35,7 +38,7 @@
 <table>
 <tr>
 <td width="20%" align="center"><h3>5</h3><sub>services in the stack</sub></td>
-<td width="20%" align="center"><h3>13</h3><sub>Terraform resources</sub></td>
+<td width="20%" align="center"><h3>21</h3><sub>Terraform resources</sub></td>
 <td width="20%" align="center"><h3>3</h3><sub>deployment tools</sub></td>
 <td width="20%" align="center"><h3>1</h3><sub>command to deploy</sub></td>
 <td width="20%" align="center"><h3>~1 s</h3><sub>graceful shutdown</sub></td>
@@ -198,9 +201,9 @@ flowchart TB
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Segoe UI, Inter, sans-serif","pieOpacity":"1","pie1":"#7C3AED","pie2":"#0891B2","pie3":"#059669","pie4":"#E11D48","pieStrokeColor":"#0B1124","pieStrokeWidth":"2px","pieOuterStrokeWidth":"0px","pieTitleTextColor":"#8B5CF6","pieSectionTextColor":"#FFFFFF","pieLegendTextColor":"#8B5CF6"}}}%%
 pie showData
-    title 13 Terraform resources
-    "Containers" : 5
-    "Images" : 5
+    title 21 Terraform resources
+    "Containers" : 9
+    "Images" : 9
     "Volumes" : 2
     "Network" : 1
 ```
@@ -244,7 +247,7 @@ kubectl apply -k devops/kubernetes
 kubectl -n resumeproof get pods
 
 # 4. Seed admin (first run)
-kubectl -n resumeproof exec deploy/ms1 -- node scripts/seedAdmin.js
+kubectl -n resumeproof exec deploy/ms1-blue -- node scripts/seedAdmin.js
 ```
 
 ```mermaid
@@ -302,6 +305,111 @@ flowchart TB
 
 > [!NOTE]
 > On minikube, replace `localhost` with `$(minikube ip)` in the build arg and in `DOCS_PORTAL_URL` (`configmap.yaml`). `DATABASE_URL` is assembled inside each pod from `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`, so **keep the password URL-safe**. Remove everything with `kubectl delete -k devops/kubernetes`. The Postgres PVC has to be deleted separately.
+
+<br/>
+
+## Blue-green releases
+
+MS1 runs as two identical Deployments, `ms1-blue` (live) and `ms1-green` (idle, 0 replicas). The `ms1` Service sends all traffic to whichever one its `track` selector names. [`blue-green.sh`](kubernetes/blue-green.sh) releases a new image without downtime:
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Segoe UI, Inter, sans-serif","lineColor":"#3B82F6"}}}%%
+flowchart LR
+    A["deploy image to<br/>idle track"] --> B["rollout status<br/>readiness probes"]
+    B --> C{"in-pod smoke test<br/>GET /health = ok?"}
+    C -- yes --> D["patch Service selector<br/>→ new track"]
+    C -- no --> E["scale idle to 0<br/>traffic never moved"]
+    D --> F["old track stays warm<br/>blue-green.sh rollback"]
+
+    classDef step fill:#172554,stroke:#60A5FA,color:#F8FAFC
+    classDef ok fill:#052E16,stroke:#34D399,color:#DCFCE7
+    classDef bad fill:#4C0519,stroke:#FB7185,color:#FFE4E6
+    class A,B,C step
+    class D,F ok
+    class E bad
+```
+
+```bash
+devops/kubernetes/blue-green.sh status
+devops/kubernetes/blue-green.sh deploy ghcr.io/<owner>/resumeproof-ms1:sha-<commit>
+devops/kubernetes/blue-green.sh rollback     # instant: previous track is still running
+devops/kubernetes/blue-green.sh retire       # scale the old track to 0 once you trust the release
+```
+
+> [!WARNING]
+> After a switch, re-running `kubectl apply -k devops/kubernetes` resets the Service to `track: blue` and the images to `:latest`. Update `ms1-service.yaml` to the live track first, or release only through `blue-green.sh`.
+
+<br/>
+
+## Monitoring and alerting
+
+With `enable_monitoring = true` (the default), Terraform also runs a full observability stack, and MS1's existing OpenTelemetry instrumentation is switched on automatically.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Segoe UI, Inter, sans-serif","lineColor":"#F59E0B"}}}%%
+flowchart LR
+    M1["MS1<br/>OpenTelemetry SDK"] -- "OTLP/HTTP :4318" --> C["OTel Collector"]
+    C -- "metrics :8889" --> P["Prometheus<br/>5 alert rules"]
+    C -- "traces OTLP" --> J["Jaeger"]
+    P --> G["Grafana<br/>8-panel dashboard"]
+    J --> G
+
+    classDef app fill:#2E1065,stroke:#A78BFA,color:#F8FAFC
+    classDef obs fill:#422006,stroke:#FBBF24,color:#FEF3C7
+    class M1 app
+    class C,P,J,G obs
+```
+
+| UI | URL | Notes |
+|:--|:--|:--|
+| Grafana | <http://localhost:3030> | user `admin`, password `grafana_admin_password` · dashboard **ResumeProof · Overview** |
+| Prometheus | <http://localhost:9090> | targets, alert rules, PromQL |
+| Jaeger | <http://localhost:16686> | traces for service `ms1-gateway` |
+
+| Metric | Source | Meaning |
+|:--|:--|:--|
+| `ms1_verify_submitted_total` | MS1 counter | Verification requests accepted |
+| `ms1_verify_completed_total{result_status}` | MS1 counter | Results received from MS2, by status |
+| `ms1_verify_duration_ms_milliseconds_*` | MS1 histogram | End-to-end verification time |
+| `ms1_auth_attempts_total{result}` | MS1 counter | Dashboard logins, success or failure |
+| `http_server_duration_milliseconds_*` | auto-instrumentation | Request rate, status codes and latency |
+
+**Alert rules** ([`alerts.yml`](monitoring/alerts.yml)): `MetricsPipelineDown` · `HighServerErrorRate` (> 5% 5xx) · `SlowApiResponses` (p95 > 1 s) · `VerificationFailureSpike` · `AuthFailureBurst` (> 20 failed logins in 5 min, a brute-force signal).
+
+**Logging:** MS1 writes structured JSON logs to stdout, and with telemetry on, each line carries a `trace_id` and `span_id`, so a log line links straight to its Jaeger trace.
+
+<br/>
+
+## CI/CD pipeline
+
+[`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml) runs on every push and pull request:
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Segoe UI, Inter, sans-serif","lineColor":"#22C55E"}}}%%
+flowchart LR
+    subgraph ci["Continuous integration · parallel"]
+        A1["MS1<br/>npm ci · tsc"]
+        A2["MS2<br/>pip · compileall"]
+        A3["Docs Portal<br/>lint · next build"]
+        A4["IaC<br/>terraform validate · kubeconform<br/>shellcheck · ansible syntax"]
+    end
+    ci --> B["Build 3 images<br/>Buildx + GHA cache"]
+    B --> T{"Trivy<br/>fixable CRITICAL?"}
+    T -- none --> P["Push to GHCR<br/>:sha-&lt;commit&gt; · :latest<br/><i>main only</i>"]
+    T -- found --> X["Pipeline fails"]
+    P --> D["Manual: blue-green<br/>deploy MS1"]
+
+    classDef ok fill:#052E16,stroke:#34D399,color:#DCFCE7
+    classDef step fill:#1E293B,stroke:#94A3B8,color:#F8FAFC
+    classDef bad fill:#4C0519,stroke:#FB7185,color:#FFE4E6
+    class A1,A2,A3,A4,B,T step
+    class P,D ok
+    class X bad
+```
+
+- **Security gate:** Trivy fails the build on any **fixable** critical vulnerability in an image.
+- **Delivery:** on `main`, images are pushed to GitHub Container Registry, tagged with the commit SHA (immutable) and `latest`.
+- **Deployment:** *Run workflow* with `deploy = true` runs `blue-green.sh deploy` against your cluster. Add a base64-encoded kubeconfig as the `KUBE_CONFIG` repository secret first.
 
 <br/>
 
@@ -399,13 +507,15 @@ Results from a real run on Docker 29.0.1 with Terraform 1.9.8 and the `kreuzwerk
 |:--|:--|
 | `terraform validate` · `terraform fmt -check` | ✅ Configuration valid and formatted |
 | Images build from source | ✅ `ms1` 712 MB · `docs-portal` 676 MB · `ms2` 369 MB |
-| `terraform apply` | ✅ 13 resources created · Postgres, Redis, MS1, MS2 healthy · Docs Portal serving |
+| `terraform apply` | ✅ 21 resources created · Postgres, Redis, MS1, MS2 healthy · Docs Portal and monitoring stack running |
+| Monitoring | ✅ Generated traffic matched exactly in Prometheus (2 submitted, 2 completed, 3 failed logins, `202`/`401`/`404` counts) · traces in Jaeger · 5 alert rules healthy · Grafana dashboard provisioned |
 | Prisma migrations | ✅ 2 migrations applied · 12 tables · password containing `@ : / #` |
 | End-to-end job | ✅ MS1 → Redis → MS2 → PostgreSQL → `POST /internal/result` returned 200 |
 | `seedAdmin.js` inside the container | ✅ Admin seeded |
-| Graceful shutdown | ✅ MS1 1 s, exit 143 · MS2 and Docs Portal clean exit 0 |
-| Kubernetes manifests | 🟡 All 14 objects render with `kubectl kustomize`. Not yet applied to a live cluster. |
-| Ansible playbook | 🟡 Checks run manually against live containers. Not yet run through `ansible-playbook`. |
+| Graceful shutdown | ✅ MS1 1 s, exit 143 (exit 0 with telemetry on) · MS2 and Docs Portal clean exit 0 |
+| CI checks, run locally in containers | ✅ actionlint · kubeconform (15/15 valid) · shellcheck · `ansible-playbook --syntax-check` · Python 3.12 compile |
+| Kubernetes on a live cluster | 🟡 Manifests schema-valid. Not yet applied to a cluster, and the blue-green switch hasn't run live. |
+| GitHub Actions on GitHub | 🟡 Every check passes locally. The workflow first runs on GitHub on the next push. |
 
 <br/>
 

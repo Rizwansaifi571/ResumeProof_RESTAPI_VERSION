@@ -1,0 +1,42 @@
+groups:
+  - name: resumeproof
+    rules:
+      - alert: MetricsPipelineDown
+        expr: up{job="otel-collector"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus cannot scrape the OpenTelemetry Collector"
+
+      - alert: HighServerErrorRate
+        expr: |
+          sum(rate(http_server_duration_milliseconds_count{http_status_code=~"5.."}[5m]))
+            / sum(rate(http_server_duration_milliseconds_count[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "More than 5% of MS1 responses are 5xx"
+
+      - alert: SlowApiResponses
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_server_duration_milliseconds_bucket[5m]))) > 1000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MS1 p95 latency is above 1 s"
+
+      - alert: VerificationFailureSpike
+        expr: sum(increase(ms1_verify_completed_total{result_status="error"}[15m])) > 5
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 5 verifications ended in error in 15 minutes"
+
+      - alert: AuthFailureBurst
+        expr: sum(increase(ms1_auth_attempts_total{result="failure"}[5m])) > 20
+        labels:
+          severity: warning
+        annotations:
+          summary: "Possible brute-force: more than 20 failed logins in 5 minutes"

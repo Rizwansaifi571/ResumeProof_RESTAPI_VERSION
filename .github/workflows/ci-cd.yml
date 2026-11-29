@@ -1,0 +1,190 @@
+# ResumeProof CI/CD
+#
+#  push / PR ──► build & check (MS1 · MS2 · Docs Portal) ─┐
+#            └─► validate IaC (Terraform · K8s · Ansible) ─┴─► build images ─► Trivy scan
+#                                                                   │
+#  main only ───────────────────────────────────────────────────────┴─► push to GHCR
+#  manual run with deploy=true ─► blue-green release of MS1 to Kubernetes
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Blue-green deploy MS1 to Kubernetes (needs the KUBE_CONFIG secret)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ───────────────────────── Continuous integration ─────────────────────────
+  ms1:
+    name: MS1 · build & type-check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ms1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ms1/package-lock.json
+      - run: npm ci            # postinstall runs `prisma generate`
+      - run: npm run build     # tsc: type-check + compile to dist/
+
+  ms2:
+    name: MS2 · install & compile
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ms2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ms2/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q app
+
+  docs-portal:
+    name: Docs Portal · lint & build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs-portal
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_API_URL: http://localhost:7002
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: docs-portal/package-lock.json
+      - run: npm ci
+      - run: npm run build     # next build also runs ESLint and type-checking
+
+  infrastructure:
+    name: IaC · Terraform · Kubernetes · Ansible
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - name: Terraform fmt & validate
+        working-directory: devops/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
+
+      - name: Render & schema-validate Kubernetes manifests
+        run: |
+          cp devops/kubernetes/secrets.env.example devops/kubernetes/secrets.env
+          kubectl kustomize devops/kubernetes > rendered.yaml
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          ./kubeconform -strict -summary rendered.yaml
+
+      - name: Lint blue-green release script
+        run: shellcheck devops/kubernetes/blue-green.sh
+
+      - name: Ansible syntax check
+        run: |
+          pipx install ansible-core
+          ansible-playbook --syntax-check -i devops/ansible/inventory.ini devops/ansible/playbook.yml
+
+  # ───────────────────── Container build, scan & delivery ─────────────────────
+  images:
+    name: Image · ${{ matrix.service }}
+    needs: [ms1, ms2, docs-portal, infrastructure]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ms1, ms2, docs-portal]
+    env:
+      PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image name (GHCR requires lowercase)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/resumeproof-${{ matrix.service }}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.service }}
+          load: true
+          tags: ${{ env.IMAGE }}:ci
+          build-args: NEXT_PUBLIC_API_URL=http://localhost:7002
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+      - name: Trivy vulnerability gate (fixable CRITICAL fails the build)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE }}:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+
+      - name: Log in to GHCR
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image (sha + latest)
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.service }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          build-args: NEXT_PUBLIC_API_URL=http://localhost:7002
+          cache-from: type=gha,scope=${{ matrix.service }}
+
+  # ───────────────────────────── Continuous deployment ─────────────────────────────
+  deploy:
+    name: Blue-green deploy · MS1
+    needs: images
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure cluster access
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          test -n "$KUBE_CONFIG" || { echo "::error::KUBE_CONFIG secret is not set"; exit 1; }
+          mkdir -p ~/.kube && echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
+      - name: Release new MS1 image to the idle track
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/resumeproof-ms1:sha-${{ github.sha }}"
+          bash devops/kubernetes/blue-green.sh deploy "$IMAGE"
+          bash devops/kubernetes/blue-green.sh status

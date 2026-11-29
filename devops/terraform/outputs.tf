@@ -15,6 +15,18 @@ output "docs_portal_url" {
   value = "http://localhost:${var.docs_portal_host_port}"
 }
 
+output "grafana_url" {
+  value = var.enable_monitoring ? "http://localhost:${var.grafana_host_port}" : null
+}
+
+output "prometheus_url" {
+  value = var.enable_monitoring ? "http://localhost:${var.prometheus_host_port}" : null
+}
+
+output "jaeger_url" {
+  value = var.enable_monitoring ? "http://localhost:${var.jaeger_host_port}" : null
+}
+
 output "network_name" {
   value = docker_network.resumeproof.name
 }

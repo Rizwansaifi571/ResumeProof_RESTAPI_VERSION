@@ -91,13 +91,18 @@ export function initTelemetry(): void {
   console.log('[OTel] Auth header present:', !!headers['Authorization']);
   console.log('[OTel] Service name: ms1-gateway');
 
-  // Graceful shutdown — flushes any buffered spans before the process exits
+  // Graceful shutdown: flush any buffered spans and metrics, then exit.
+  // Registering a SIGTERM listener replaces Node's default "terminate" action,
+  // so the handler must exit explicitly or `docker stop` / pod termination
+  // waits out the grace period and SIGKILLs the process.
   process.on('SIGTERM', async () => {
     try {
       await sdk.shutdown();
       console.log('[OTel] SDK shut down cleanly.');
     } catch (err) {
       console.error('[OTel] Error during shutdown:', err);
+    } finally {
+      process.exit(0);
     }
   });
 }

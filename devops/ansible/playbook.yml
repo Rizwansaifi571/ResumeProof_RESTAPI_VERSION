@@ -26,7 +26,8 @@
     k8s_workloads:
       - statefulset/postgres
       - deployment/redis
-      - deployment/ms1
+      - deployment/ms1-blue
+      - deployment/ms1-green
       - deployment/ms2
       - deployment/docs-portal
 

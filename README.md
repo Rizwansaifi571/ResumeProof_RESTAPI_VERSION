@@ -12,7 +12,7 @@
 
 <img src="https://img.shields.io/badge/Node.js-Express%20%C2%B7%20TypeScript-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js"/>
 <img src="https://img.shields.io/badge/Python-FastAPI%20%C2%B7%20LangGraph-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"/>
-<img src="https://img.shields.io/badge/Next.js-14%20%26%2016-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js"/>
+<img src="https://img.shields.io/badge/Next.js-15%20%26%2016-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js"/>
 <img src="https://img.shields.io/badge/PostgreSQL-Prisma-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL"/>
 <img src="https://img.shields.io/badge/Redis-BullMQ-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis"/>
 <img src="https://img.shields.io/badge/Groq-LLM-F55036?style=flat-square" alt="Groq"/>
@@ -77,7 +77,7 @@ The public API stays responsive while the expensive analysis runs in an isolated
 |:--:|:--|:--|:--|
 | 🟣 | **MS1** | Express · TypeScript · Prisma · BullMQ | Public API gateway and transactional backend |
 | 🔵 | **MS2** | FastAPI · LangGraph · Groq · PyGithub | Asynchronous verification worker and analysis engine |
-| 🟢 | **Docs Portal** | Next.js 14 · React 18 · Tailwind | Marketing site and authenticated client dashboard |
+| 🟢 | **Docs Portal** | Next.js 15 · React 19 · Tailwind | Marketing site and authenticated client dashboard |
 | 🩷 | **Hiring Portal** | Next.js 16 · React 19 · PostgreSQL | Recruiter-facing demo that consumes ResumeProof results |
 | 🟠 | **Demo Portal** | React + Vite · Express | End-to-end example of a client app integrating the API |
 
@@ -438,7 +438,7 @@ erDiagram
 |:--|:--|:--|
 | API gateway (MS1) | Node.js, Express, TypeScript, Prisma, BullMQ, Zod, OpenTelemetry, Helmet, CORS, Multer | Public API, validation, persistence, queueing, telemetry |
 | Worker (MS2) | Python, FastAPI, LangGraph, Groq, PyGithub, httpx | Verification orchestration and analysis |
-| Docs Portal | Next.js 14, React 18, Tailwind CSS, Axios | Marketing site, auth views, dashboard |
+| Docs Portal | Next.js 15, React 19, Tailwind CSS, Axios | Marketing site, auth views, dashboard |
 | Hiring Portal | Next.js 16, React 19, Tailwind CSS, `pg` | Recruiter-facing demo application |
 | Demo Portal | React, Vite, React Router · Express, TypeScript | Candidate submission UI · demo backend and webhook consumer |
 | Data | PostgreSQL · Redis + BullMQ | Authoritative state · asynchronous jobs |

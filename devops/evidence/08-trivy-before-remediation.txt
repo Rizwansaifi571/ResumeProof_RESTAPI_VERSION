@@ -1,0 +1,35 @@
+# Trivy CRITICAL gate, first run BEFORE remediation (2026-11-29)
+# trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 <image>   (Trivy 0.56.2)
+#
+# Result: ms1 FAILED (7 findings), docs-portal FAILED (9 findings), ms2 passed (0).
+# 16 findings in total, 10 distinct CVEs/advisories. All were remediated; none were suppressed.
+# After remediation all three images report "Total: 0 (CRITICAL: 0)", see 07-ci-checks.txt.
+
+resumeproof/ms1  -> exit 1
+  debian    libgnutls30 3.7.9-2+deb12u6 -> 3.7.9-2+deb12u7   CVE-2026-33845
+  debian    libgnutls30 3.7.9-2+deb12u6 -> 3.7.9-2+deb12u7   CVE-2026-42010
+  debian    perl-base 5.36.0-7+deb12u3 -> 5.36.0-7+deb12u4   CVE-2026-13221
+  debian    perl-base 5.36.0-7+deb12u3 -> 5.36.0-7+deb12u4   CVE-2026-42496
+  debian    perl-base 5.36.0-7+deb12u3 -> 5.36.0-7+deb12u4   CVE-2026-8376
+  node-pkg  proxy-addr 2.0.7 -> 2.0.8                         CVE-2026-90711   app/node_modules/proxy-addr
+  node-pkg  tar 6.2.1 -> 7.5.19                               CVE-2026-59873   usr/local/lib/node_modules/npm/node_modules/tar
+
+resumeproof/ms2  -> exit 0
+  (debian 13.8) Total: 0 (CRITICAL: 0)
+
+resumeproof/docs-portal  -> exit 1
+  debian    libgnutls30 3.7.9-2+deb12u6 -> 3.7.9-2+deb12u7   CVE-2026-33845
+  debian    libgnutls30 3.7.9-2+deb12u6 -> 3.7.9-2+deb12u7   CVE-2026-42010
+  debian    perl-base 5.36.0-7+deb12u3 -> 5.36.0-7+deb12u4   CVE-2026-13221
+  debian    perl-base 5.36.0-7+deb12u3 -> 5.36.0-7+deb12u4   CVE-2026-42496
+  debian    perl-base 5.36.0-7+deb12u3 -> 5.36.0-7+deb12u4   CVE-2026-8376
+  node-pkg  next 14.2.35 -> 15.5.24, 16.3.3                   CVE-2026-75604
+  node-pkg  next 14.2.35 -> 15.5.28, 16.4.1                   GHSA-2464-fhr4-w9xw
+  node-pkg  next 14.2.35 -> 15.5.24, 16.3.3                   GHSA-2xp9-vwfh-vxw4
+  node-pkg  tar 6.2.1 -> 7.5.19                               CVE-2026-59873   usr/local/lib/node_modules/npm/node_modules/tar
+
+# Remediation
+#  Debian packages : apt-get upgrade in the runtime stage of both images
+#  tar             : npm/npx/yarn/corepack removed from runtime images (tar was npm's bundled copy)
+#  proxy-addr      : lockfile bumped to 2.0.8 (within the existing ^2.0.7 range)
+#  next            : Docs Portal upgraded to Next.js 15.5.29 + React 19 (no patched 14.x release exists)

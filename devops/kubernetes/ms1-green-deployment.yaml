@@ -1,0 +1,73 @@
+# MS1 "green" track: idle twin of ms1-blue (0 replicas until a release).
+# blue-green.sh scales it up with the new image, smoke-tests it, and only
+# then moves the ms1 Service selector to track: green.
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: ms1-green
+  namespace: resumeproof
+  labels:
+    app: ms1
+    track: green
+
+spec:
+  replicas: 0
+
+  selector:
+    matchLabels:
+      app: ms1
+      track: green
+
+  template:
+    metadata:
+      labels:
+        app: ms1
+        track: green
+
+    spec:
+      enableServiceLinks: false
+
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command: ["sh", "-c", "until pg_isready -h postgres -p 5432; do echo waiting for postgres; sleep 2; done"]
+        - name: wait-for-redis
+          image: redis:7-alpine
+          command: ["sh", "-c", "until redis-cli -h redis ping | grep -q PONG; do echo waiting for redis; sleep 2; done"]
+
+      containers:
+        - name: ms1
+          image: resumeproof/ms1:latest
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 7002
+
+          envFrom:
+            - configMapRef:
+                name: resumeproof-config
+            - secretRef:
+                name: resumeproof-secrets
+
+          env:
+            - name: DATABASE_URL
+              value: "postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres:5432/$(POSTGRES_DB)?schema=public"
+
+          startupProbe:
+            httpGet: { path: /health, port: 7002 }
+            periodSeconds: 5
+            failureThreshold: 30
+
+          readinessProbe:
+            httpGet: { path: /health, port: 7002 }
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet: { path: /health, port: 7002 }
+            periodSeconds: 20
+            failureThreshold: 3
+
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }

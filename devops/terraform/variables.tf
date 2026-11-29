@@ -158,6 +158,37 @@ variable "admin_password" {
 }
 
 # ---------------------------------------------------------------------------
+# Observability
+# ---------------------------------------------------------------------------
+
+variable "enable_monitoring" {
+  description = "Run the OpenTelemetry Collector, Prometheus, Jaeger and Grafana, and turn on MS1 telemetry"
+  type        = bool
+  default     = true
+}
+
+variable "grafana_admin_password" {
+  description = "Password for the Grafana 'admin' user"
+  type        = string
+  sensitive   = true
+}
+
+variable "grafana_host_port" {
+  type    = number
+  default = 3030
+}
+
+variable "prometheus_host_port" {
+  type    = number
+  default = 9090
+}
+
+variable "jaeger_host_port" {
+  type    = number
+  default = 16686
+}
+
+# ---------------------------------------------------------------------------
 # MS2 settings
 # ---------------------------------------------------------------------------
 

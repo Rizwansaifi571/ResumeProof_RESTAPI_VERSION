@@ -1,10 +1,18 @@
-# MS1 — public API gateway / orchestrator (Express + Prisma + BullMQ producer)
+# MS1: public API gateway and orchestrator (Express + Prisma + BullMQ producer)
+#
+# Blue-green release: two identical Deployments, "blue" and "green". The ms1
+# Service points at exactly one of them through its `track` selector.
+# blue-green.sh deploys a new image to the idle track, smoke-tests it, then
+# switches the Service. The previous track stays warm for instant rollback.
 apiVersion: apps/v1
 kind: Deployment
 
 metadata:
-  name: ms1
+  name: ms1-blue
   namespace: resumeproof
+  labels:
+    app: ms1
+    track: blue
 
 spec:
   replicas: 1
@@ -12,11 +20,13 @@ spec:
   selector:
     matchLabels:
       app: ms1
+      track: blue
 
   template:
     metadata:
       labels:
         app: ms1
+        track: blue
 
     spec:
       # Don't inject Docker-link style vars (MS1_PORT=tcp://...) that clash with app config

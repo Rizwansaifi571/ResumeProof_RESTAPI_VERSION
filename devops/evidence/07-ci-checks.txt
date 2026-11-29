@@ -1,0 +1,26 @@
+# CI pipeline checks, run locally in containers with the same tools as .github/workflows/ci-cd.yml
+# 2026-11-29 10:34 UTC
+
+> terraform fmt -check -recursive && terraform validate   (Terraform 1.9.8)
+   Success! The configuration is valid.
+   
+
+> kubectl kustomize devops/kubernetes | kubeconform -strict -summary   (kubeconform v0.6.7)
+   Summary: 15 resources found parsing stdin - Valid: 15, Invalid: 0, Errors: 0, Skipped: 0
+
+> shellcheck devops/kubernetes/blue-green.sh   (shellcheck v0.10.0)
+   no issues (exit 0)
+
+> actionlint   (actionlint 1.7.3)
+   no issues (exit 0)
+
+> ansible-playbook --syntax-check   (ansible-core, python 3.12)
+   playbook: devops/ansible/playbook.yml
+
+> python -m compileall app   (MS2, python 3.12)
+   compiled without errors (exit 0)
+
+> trivy image --severity CRITICAL --ignore-unfixed --exit-code 1   (Trivy 0.56.2, final images)
+   resumeproof/ms1          Total: 0 (CRITICAL: 0) -> trivy exit code 0
+   resumeproof/ms2          Total: 0 (CRITICAL: 0) -> trivy exit code 0
+   resumeproof/docs-portal  Total: 0 (CRITICAL: 0) -> trivy exit code 0

@@ -1,0 +1,16 @@
+# MS1 startup: Prisma migrations + server (docker logs rptest-ms1)
+
+2 migrations found in prisma/migrations
+No pending migrations to apply.
+[OTel] SDK started.
+[OTel] Endpoint: http://otel-collector:4318
+[OTel] Auth header present: false
+[OTel] Service name: ms1-gateway
+{"level":"info","message":"Server is running on port 7002 in production mode","timestamp":"2026-11-29T10:13:45.139Z"}
+[OTel] SDK shut down cleanly.
+2 migrations found in prisma/migrations
+No pending migrations to apply.
+[OTel] SDK started.
+[OTel] Endpoint: http://otel-collector:4318
+[OTel] Auth header present: false
+[OTel] Service name: ms1-gateway

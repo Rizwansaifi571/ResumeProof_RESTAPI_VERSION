@@ -1,0 +1,46 @@
+# terraform apply (isolated test stack: name_prefix=rptest, monitoring on)
+# 2026-11-29 10:18 UTC · Terraform 1.9.8 · kreuzwerker/docker 3.9.0 · Docker 29.0.1
+
+          + "api_url"  = "http://localhost:17002"
+Changes to Outputs:
+  + docs_portal_url    = "http://localhost:13000"
+  + grafana_url        = "http://localhost:13030"
+  + jaeger_url         = "http://localhost:26686"
+  + ms1_api_url        = "http://localhost:17002"
+  + ms1_health_url     = "http://localhost:17002/health"
+  + ms2_health_url     = "http://localhost:13002/health"
+  + network_name       = "rptest-network"
+  + prometheus_url     = "http://localhost:19090"
+  + seed_admin_command = "docker exec rptest-ms1 node scripts/seedAdmin.js"
+docker_volume.redis_data: Creation complete after 0s [id=rptest-redis-data]
+docker_volume.postgres_data: Creation complete after 0s [id=rptest-postgres-data]
+docker_image.redis: Creation complete after 1s [id=sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fberedis:7-alpine]
+docker_image.postgres: Creation complete after 1s [id=sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6dpostgres:16-alpine]
+docker_network.resumeproof: Creation complete after 2s [id=8ab5595449445a40504207c6f869774e54cb4e7a914c127cc9e497f877292364]
+docker_image.ms2: Creation complete after 3s [id=sha256:8da27d0ba97d8c243c3df1948da67f389ae8cec8f1ff9af62b357707db4ea942resumeproof/ms2:test]
+docker_image.ms1: Creation complete after 3s [id=sha256:1b3543a122fa68817c4307f274191abc99d66f4c6740523c834465079bc6faaaresumeproof/ms1:test]
+docker_image.docs_portal: Creation complete after 3s [id=sha256:bc1cb44dce42c6689e3454ea92d0f3319cec26e6e76271d4c571a3c13479ded6resumeproof/docs-portal:test]
+docker_container.redis: Creation complete after 8s [id=408dce4c0ab0016414d60d302c028dfcff980561de60783d9319a381af22091e]
+docker_container.postgres: Creation complete after 8s [id=baaddc1817b04cf058aceda8ffa1ca6f51bebfaec61de454234fc25b52faeefb]
+docker_container.ms1: Creation complete after 2s [id=479d0f0ce0d693f6c3d55273d94105ce0831cd7aed5e87f0fdccd49130dc34c9]
+docker_container.docs_portal: Creation complete after 1s [id=02d540a5e7191a4a777f32cd3d324853c2387783205da6ffa5c08810541fd6da]
+docker_container.ms2: Creation complete after 1s [id=2129862d1db88b78e103667b09e8eda0955e858e0c441f7d15f0940cd807ad34]
+docker_image.jaeger[0]: Creation complete after 31s [id=sha256:836e9b69c88afbedf7683ea7162e179de63b1f981662e83f5ebb68badadc710fjaegertracing/all-in-one:1.62.0]
+docker_container.jaeger[0]: Creation complete after 2s [id=68b7e3021e47f36e00748121ce45dd7b2acd935c4799076337a6f89e12315bf4]
+docker_image.otel_collector[0]: Creation complete after 37s [id=sha256:a2a52e43c1a80aa94120ad78c2db68780eb90e6d11c8db5b3ce2f6a0cc6b5029otel/opentelemetry-collector-contrib:0.111.0]
+docker_image.prometheus[0]: Creation complete after 37s [id=sha256:f6639335d34a77d9d9db382b92eeb7fc00934be8eae81dbc03b31cfe90411a94prom/prometheus:v2.54.1]
+docker_container.otel_collector[0]: Creation complete after 1s [id=0d89a80172ac1ceea1ce8ebb05785f965f811e7a2a3c8a613d57d400a0eea501]
+docker_image.grafana[0]: Creation complete after 40s [id=sha256:d5133220d770aba5cb655147b619fa8770b90f41d8489a821d33b1cd34d16f89grafana/grafana:11.2.2]
+docker_container.prometheus[0]: Creation complete after 2s [id=5d5c940caea6616e2b1e7cf1d30ad2e4281fb736c115754d6b3516aad8d83acb]
+docker_container.grafana[0]: Creation complete after 1s [id=f9997251ab304788c906c870bec3af32dfa23fe42ccdc41f5ce0b5f8f4281bb2]
+Apply complete! Resources: 21 added, 0 changed, 0 destroyed.
+Outputs:
+docs_portal_url = "http://localhost:13000"
+grafana_url = "http://localhost:13030"
+jaeger_url = "http://localhost:26686"
+ms1_api_url = "http://localhost:17002"
+ms1_health_url = "http://localhost:17002/health"
+ms2_health_url = "http://localhost:13002/health"
+network_name = "rptest-network"
+prometheus_url = "http://localhost:19090"
+seed_admin_command = "docker exec rptest-ms1 node scripts/seedAdmin.js"
