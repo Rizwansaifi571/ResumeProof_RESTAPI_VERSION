@@ -44,8 +44,9 @@ docker exec resumeproof-ms1 node scripts/seedAdmin.js
 | http://localhost:3000 | Docs Portal |
 
 Notes
+- **Stop the root dev Redis first** (`docker compose down` in the repo root). `docker-compose.yml` names its container `resumeproof-redis`, the same name Terraform uses, so `apply` fails with "container name already in use" while it runs. Alternatively, set `name_prefix` to something else.
 - MS1 runs `prisma migrate deploy` on every start, so the schema is always current.
-- Postgres and Redis are not published to the host by default. Set `expose_data_ports = true` to bind them on `127.0.0.1` for `psql`, Prisma Studio, or `redis-cli`. Stop the root `docker-compose.yml` Redis first if it already holds port 6379.
+- Postgres and Redis are not published to the host by default. Set `expose_data_ports = true` to bind them on `127.0.0.1` for `psql`, Prisma Studio, or `redis-cli`.
 - `NEXT_PUBLIC_API_URL` is compiled into the Docs Portal bundle. Change `api_public_url` and re-apply to rebuild it.
 - Tear down with `terraform destroy`. Named volumes are removed too.
 

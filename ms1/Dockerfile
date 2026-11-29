@@ -14,7 +14,9 @@ RUN npm run build
 
 FROM node:20-slim AS runtime
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
+# tini = minimal init: node as PID 1 ignores SIGTERM (server.ts has no handler),
+# so without it `docker stop` / pod termination waits the full grace period then SIGKILLs.
+RUN apt-get update && apt-get install -y --no-install-recommends openssl tini && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production \
     MS1_PORT=7002
 
@@ -32,5 +34,6 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD node -e "fetch('http://localhost:'+process.env.MS1_PORT+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 # Apply pending migrations, then start the API.
-# `exec` makes node PID 1 so it receives SIGTERM on `docker stop` / pod shutdown.
+# tini forwards SIGTERM; `exec` replaces the shell so node is the signal target.
+ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node dist/server.js"]
