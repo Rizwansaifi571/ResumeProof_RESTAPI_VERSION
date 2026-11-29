@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-labelledby="title desc">
+  <title id="title">Measured results</title>
+  <desc id="desc">Image sizes: ms1 712 MB, docs-portal 676 MB, ms2 369 MB. MS1 shutdown: about 10 seconds and SIGKILL before tini, 1 second and a clean SIGTERM after.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070B1C"/>
+      <stop offset="1" stop-color="#110D2B"/>
+    </linearGradient>
+    <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
+    <linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#34D399"/></linearGradient>
+    <linearGradient id="g3" x1="0" x2="1"><stop offset="0" stop-color="#0891B2"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
+    <linearGradient id="bad" x1="0" x2="1"><stop offset="0" stop-color="#BE123C"/><stop offset="1" stop-color="#FB7185"/></linearGradient>
+    <linearGradient id="good" x1="0" x2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#34D399"/></linearGradient>
+    <style>
+      .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace; }
+      .h { font-size: 20px; font-weight: 800; fill: #F8FAFC; }
+      .sub { font-size: 13px; fill: #94A3B8; }
+      .lab { font-size: 13.5px; font-weight: 600; fill: #CBD5E1; }
+      .val { font-size: 13px; font-weight: 700; fill: #F8FAFC; }
+      .axis { font-size: 11px; fill: #64748B; }
+      .bar { transform-box: fill-box; transform-origin: left center; animation: grow 1.6s cubic-bezier(.2,.8,.2,1) both; }
+      .b2 { animation-delay: .15s } .b3 { animation-delay: .3s } .b4 { animation-delay: .45s } .b5 { animation-delay: .9s }
+      @keyframes grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+      .fade { animation: fade .8s ease-out both; animation-delay: 1.2s; }
+      @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+      .glow { animation: glow 2.6s ease-in-out infinite; }
+      @keyframes glow { 0%, 100% { stroke-opacity: .35 } 50% { stroke-opacity: .9 } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="350" rx="26" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="348.5" rx="25.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5"/>
+  <line x1="700" y1="36" x2="700" y2="314" stroke="#FFFFFF" stroke-opacity=".07"/>
+
+  <!-- ============ Image footprint ============ -->
+  <g class="sans">
+    <text class="h" x="40" y="54">Image footprint</text>
+    <text class="sub" x="40" y="76">Built locally from source · docker images · MB</text>
+
+    <!-- grid: 0..800 MB over 470 px starting at x=170 -->
+    <g class="mono axis" text-anchor="middle">
+      <line x1="170" y1="104" x2="170" y2="276" stroke="#FFFFFF" stroke-opacity=".08"/>
+      <line x1="287.5" y1="104" x2="287.5" y2="276" stroke="#FFFFFF" stroke-opacity=".05" stroke-dasharray="3 5"/>
+      <line x1="405" y1="104" x2="405" y2="276" stroke="#FFFFFF" stroke-opacity=".05" stroke-dasharray="3 5"/>
+      <line x1="522.5" y1="104" x2="522.5" y2="276" stroke="#FFFFFF" stroke-opacity=".05" stroke-dasharray="3 5"/>
+      <line x1="640" y1="104" x2="640" y2="276" stroke="#FFFFFF" stroke-opacity=".05" stroke-dasharray="3 5"/>
+      <text x="170" y="296">0</text><text x="287.5" y="296">200</text><text x="405" y="296">400</text><text x="522.5" y="296">600</text><text x="640" y="296">800</text>
+    </g>
+
+    <text class="lab" x="156" y="135" text-anchor="end">ms1</text>
+    <rect class="bar" x="170" y="116" width="418" height="28" rx="8" fill="url(#g1)"/>
+    <text class="mono val fade" x="598" y="135">712</text>
+
+    <text class="lab" x="156" y="190" text-anchor="end">docs-portal</text>
+    <rect class="bar b2" x="170" y="171" width="397" height="28" rx="8" fill="url(#g2)"/>
+    <text class="mono val fade" x="577" y="190">676</text>
+
+    <text class="lab" x="156" y="245" text-anchor="end">ms2</text>
+    <rect class="bar b3" x="170" y="226" width="217" height="28" rx="8" fill="url(#g3)"/>
+    <text class="mono val fade" x="397" y="245">369</text>
+  </g>
+
+  <!-- ============ Graceful shutdown ============ -->
+  <g class="sans">
+    <text class="h" x="736" y="54">Graceful shutdown · MS1</text>
+    <text class="sub" x="736" y="76">docker stop, measured during verification</text>
+
+    <text class="lab" x="736" y="122">Before · sh / node as PID 1</text>
+    <rect x="736" y="132" width="420" height="30" rx="9" fill="#FFFFFF" fill-opacity=".04"/>
+    <rect class="bar b4" x="736" y="132" width="420" height="30" rx="9" fill="url(#bad)"/>
+    <text class="mono val fade" x="1144" y="152" text-anchor="end">≈10 s · SIGKILL (137)</text>
+
+    <text class="lab" x="736" y="200">After · tini forwards SIGTERM</text>
+    <rect x="736" y="210" width="420" height="30" rx="9" fill="#FFFFFF" fill-opacity=".04"/>
+    <rect class="bar b5" x="736" y="210" width="42" height="30" rx="9" fill="url(#good)"/>
+    <text class="mono val fade" x="792" y="230">1 s · clean exit (143)</text>
+
+    <g class="fade">
+      <rect class="glow" x="736" y="266" width="196" height="34" rx="17" fill="#34D399" fill-opacity=".10" stroke="#34D399"/>
+      <text x="834" y="288" text-anchor="middle" font-size="14" font-weight="800" fill="#A7F3D0">10× faster shutdown</text>
+    </g>
+  </g>
+</svg>

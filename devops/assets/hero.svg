@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title desc">
+  <title id="title">ResumeProof DevOps</title>
+  <desc id="desc">Infrastructure as code for the ResumeProof stack: Terraform, Kubernetes and Ansible.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#060A18"/>
+      <stop offset="0.55" stop-color="#0E1130"/>
+      <stop offset="1" stop-color="#1A0E3A"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="800" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset="0.33" stop-color="#22D3EE"/>
+      <stop offset="0.66" stop-color="#34D399"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="800 0" dur="9s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+      <stop offset="0" stop-color="#7C5CFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="-600 0" to="600 0" dur="4s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#FFFFFF" stroke-opacity="0.045"/>
+    </pattern>
+    <filter id="blur" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="55"/>
+    </filter>
+    <clipPath id="frame">
+      <rect width="1200" height="340" rx="28"/>
+    </clipPath>
+    <style>
+      .orb { animation: drift 14s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+      .o2 { animation-duration: 18s; animation-delay: -6s; }
+      .o3 { animation-duration: 22s; animation-delay: -11s; }
+      @keyframes drift {
+        0%   { transform: translate(0, 0) scale(1); }
+        50%  { transform: translate(60px, -25px) scale(1.15); }
+        100% { transform: translate(-50px, 20px) scale(0.9); }
+      }
+      .dot { animation: pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .d2 { animation-delay: .4s } .d3 { animation-delay: .8s } .d4 { animation-delay: 1.2s } .d5 { animation-delay: 1.6s }
+      @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1 } 50% { transform: scale(1.6); opacity: .55 } }
+      .sweep { animation: sweep 6s ease-in-out infinite; }
+      @keyframes sweep { 0% { transform: translateX(-500px) } 60%, 100% { transform: translateX(1300px) } }
+      .rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+      .r2 { animation-delay: .15s } .r3 { animation-delay: .3s } .r4 { animation-delay: .45s }
+      @keyframes rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+      .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace; }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="340" fill="url(#bg)"/>
+    <circle class="orb" cx="230" cy="80" r="150" fill="#7C5CFF" opacity="0.55" filter="url(#blur)"/>
+    <circle class="orb o2" cx="980" cy="270" r="170" fill="#0EA5E9" opacity="0.45" filter="url(#blur)"/>
+    <circle class="orb o3" cx="640" cy="330" r="120" fill="#10B981" opacity="0.30" filter="url(#blur)"/>
+    <rect width="1200" height="340" fill="url(#grid)"/>
+    <rect class="sweep" x="0" y="0" width="260" height="340" fill="url(#shine)" transform="skewX(-18)"/>
+  </g>
+  <rect x="0.75" y="0.75" width="1198.5" height="338.5" rx="27.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5"/>
+  <rect x="80" y="334" width="1040" height="2.5" rx="1.25" fill="url(#edge)"/>
+
+  <!-- eyebrow -->
+  <g class="rise">
+    <rect x="455" y="50" width="290" height="32" rx="16" fill="#7C5CFF" fill-opacity="0.14" stroke="#A78BFA" stroke-opacity="0.45"/>
+    <circle class="dot" cx="478" cy="66" r="4.5" fill="#34D399"/>
+    <text x="608" y="71" text-anchor="middle" class="mono" font-size="13" font-weight="600" letter-spacing="2.5" fill="#C4B5FD">INFRASTRUCTURE AS CODE</text>
+  </g>
+
+  <!-- title -->
+  <text class="sans rise r2" x="600" y="160" text-anchor="middle" font-size="70" font-weight="800" letter-spacing="-1.5" fill="url(#ink)">ResumeProof DevOps</text>
+  <text class="sans rise r3" x="600" y="204" text-anchor="middle" font-size="21" font-weight="500" fill="#CBD5E1">From source code to a healthy, verified stack, in a single command.</text>
+
+  <!-- service chips -->
+  <g class="sans rise r4" font-size="15" font-weight="600" fill="#E2E8F0">
+    <rect x="226" y="240" width="136" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.05" stroke="#A78BFA" stroke-opacity="0.45"/>
+    <circle class="dot" cx="248" cy="259" r="5" fill="#A78BFA"/>
+    <text x="262" y="264">MS1 · 7002</text>
+
+    <rect x="376" y="240" width="136" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.05" stroke="#22D3EE" stroke-opacity="0.45"/>
+    <circle class="dot d2" cx="398" cy="259" r="5" fill="#22D3EE"/>
+    <text x="412" y="264">MS2 · 3002</text>
+
+    <rect x="526" y="240" width="140" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.05" stroke="#34D399" stroke-opacity="0.45"/>
+    <circle class="dot d3" cx="548" cy="259" r="5" fill="#34D399"/>
+    <text x="562" y="264">Docs · 3000</text>
+
+    <rect x="680" y="240" width="160" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.05" stroke="#60A5FA" stroke-opacity="0.45"/>
+    <circle class="dot d4" cx="702" cy="259" r="5" fill="#60A5FA"/>
+    <text x="716" y="264">PostgreSQL 16</text>
+
+    <rect x="854" y="240" width="120" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.05" stroke="#F87171" stroke-opacity="0.45"/>
+    <circle class="dot d5" cx="876" cy="259" r="5" fill="#F87171"/>
+    <text x="890" y="264">Redis 7</text>
+  </g>
+</svg>
