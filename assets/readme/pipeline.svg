@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="310" viewBox="0 0 1200 310" role="img" aria-labelledby="title desc">
+  <title id="title">LangGraph verification pipeline</title>
+  <desc id="desc">Six stages run in order: extract resume claims, fetch GitHub data, analyze GitHub quality, AI analysis, score calculation and build final result. Any stage can route to terminal_error.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070B1C"/>
+      <stop offset="1" stop-color="#110D2B"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141C38"/>
+      <stop offset="1" stop-color="#0D1329"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-30%" width="140%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#FB7185"/>
+    </marker>
+    <style>
+      .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace; }
+      .num { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
+      .t { font-size: 15.5px; font-weight: 700; fill: #F8FAFC; }
+      .id { font-size: 10.5px; fill: #64748B; }
+      .flow { fill: none; stroke: #94A3B8; stroke-width: 2; stroke-dasharray: 5 6; animation: dash 1s linear infinite; }
+      .err { fill: none; stroke: #FB7185; stroke-width: 1.5; stroke-dasharray: 3 6; opacity: .7; animation: dash 1.6s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -22; } }
+      .card { animation: enter .7s cubic-bezier(.2,.8,.2,1) both; }
+      .c2 { animation-delay: .08s } .c3 { animation-delay: .16s } .c4 { animation-delay: .24s } .c5 { animation-delay: .32s } .c6 { animation-delay: .40s }
+      @keyframes enter { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="310" rx="26" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="308.5" rx="25.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5"/>
+
+  <text class="sans" x="35" y="46" font-size="22" font-weight="800" fill="#F8FAFC">LangGraph verification pipeline</text>
+  <text class="sans" x="35" y="70" font-size="13.5" fill="#94A3B8">verification_orchestrator.py · conditional edges send any failure to terminal_error · success ends in POST /internal/result</text>
+
+  <!-- connectors -->
+  <path class="flow" d="M205 140 H225" marker-end="url(#arrow)"/>
+  <path class="flow" d="M397 140 H417" marker-end="url(#arrow)"/>
+  <path class="flow" d="M589 140 H609" marker-end="url(#arrow)"/>
+  <path class="flow" d="M781 140 H801" marker-end="url(#arrow)"/>
+  <path class="flow" d="M973 140 H993" marker-end="url(#arrow)"/>
+
+  <!-- error rail -->
+  <g>
+    <path class="err" d="M120 180 V218"/><path class="err" d="M312 180 V218"/><path class="err" d="M504 180 V218"/>
+    <path class="err" d="M696 180 V218"/><path class="err" d="M888 180 V218"/><path class="err" d="M1080 180 V218"/>
+    <path class="err" d="M120 218 H1080"/>
+    <path class="err" d="M600 218 V244" marker-end="url(#arrowRed)"/>
+    <rect x="420" y="246" width="360" height="34" rx="17" fill="#4C0519" fill-opacity=".55" stroke="#FB7185" stroke-opacity=".7"/>
+    <text class="mono" x="600" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="#FECDD3">terminal_error → status: error · PIPELINE_ERROR</text>
+  </g>
+
+  <!-- stages -->
+  <g class="sans">
+    <g class="card">
+      <rect x="35" y="100" width="170" height="80" rx="16" fill="url(#card)" stroke="#A78BFA" stroke-opacity=".65" stroke-width="1.5"/>
+      <text class="mono num" x="51" y="124" fill="#A78BFA">01</text>
+      <text class="t" x="51" y="148">Extract claims</text>
+      <text class="mono id" x="51" y="167">extract_resume_claims</text>
+    </g>
+    <g class="card c2">
+      <rect x="227" y="100" width="170" height="80" rx="16" fill="url(#card)" stroke="#22D3EE" stroke-opacity=".65" stroke-width="1.5"/>
+      <text class="mono num" x="243" y="124" fill="#22D3EE">02</text>
+      <text class="t" x="243" y="148">Fetch GitHub</text>
+      <text class="mono id" x="243" y="167">fetch_github_data</text>
+    </g>
+    <g class="card c3">
+      <rect x="419" y="100" width="170" height="80" rx="16" fill="url(#card)" stroke="#60A5FA" stroke-opacity=".65" stroke-width="1.5"/>
+      <text class="mono num" x="435" y="124" fill="#60A5FA">03</text>
+      <text class="t" x="435" y="148">Quality signals</text>
+      <text class="mono id" x="435" y="167">analyze_github_quality</text>
+    </g>
+    <g class="card c4">
+      <rect x="611" y="100" width="170" height="80" rx="16" fill="url(#card)" stroke="#F472B6" stroke-opacity=".65" stroke-width="1.5"/>
+      <text class="mono num" x="627" y="124" fill="#F472B6">04</text>
+      <text class="t" x="627" y="148">AI analysis</text>
+      <text class="mono id" x="627" y="167">ai_analysis · Groq</text>
+    </g>
+    <g class="card c5">
+      <rect x="803" y="100" width="170" height="80" rx="16" fill="url(#card)" stroke="#FBBF24" stroke-opacity=".65" stroke-width="1.5"/>
+      <text class="mono num" x="819" y="124" fill="#FBBF24">05</text>
+      <text class="t" x="819" y="148">Score</text>
+      <text class="mono id" x="819" y="167">score_calculation</text>
+    </g>
+    <g class="card c6">
+      <rect x="995" y="100" width="170" height="80" rx="16" fill="url(#card)" stroke="#34D399" stroke-opacity=".65" stroke-width="1.5"/>
+      <text class="mono num" x="1011" y="124" fill="#34D399">06</text>
+      <text class="t" x="1011" y="148">Build result</text>
+      <text class="mono id" x="1011" y="167">build_final_result</text>
+    </g>
+  </g>
+
+  <!-- active-stage highlight walks the pipeline -->
+  <rect x="35" y="100" width="170" height="80" rx="16" fill="#FFFFFF" fill-opacity=".05" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="2" filter="url(#glow)">
+    <animate attributeName="x" dur="6s" repeatCount="indefinite" calcMode="discrete" values="35;227;419;611;803;995" keyTimes="0;0.1667;0.3333;0.5;0.6667;0.8333"/>
+  </rect>
+</svg>

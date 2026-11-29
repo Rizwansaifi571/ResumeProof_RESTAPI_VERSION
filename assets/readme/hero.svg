@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">ResumeProof: the trust layer for technical hiring</title>
+  <desc id="desc">ResumeProof cross-checks resume claims against GitHub evidence, scores them deterministically and delivers signed results.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#060A18"/>
+      <stop offset="0.55" stop-color="#0D1030"/>
+      <stop offset="1" stop-color="#1B0E3B"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="700" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset="0.33" stop-color="#22D3EE"/>
+      <stop offset="0.66" stop-color="#34D399"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="700 0" dur="9s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151D3B" stop-opacity="0.96"/>
+      <stop offset="1" stop-color="#0B1128" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="cardStroke" gradientUnits="userSpaceOnUse" x1="740" y1="50" x2="1150" y2="370">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset="0.5" stop-color="#A78BFA" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+      <animateTransform attributeName="gradientTransform" type="rotate" from="0 945 210" to="360 945 210" dur="10s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+      <stop offset="0" stop-color="#7C5CFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="-600 0" to="600 0" dur="4s" repeatCount="indefinite"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#FFFFFF" stroke-opacity="0.045"/>
+    </pattern>
+    <filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="60"/></filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000000" flood-opacity="0.55"/></filter>
+    <clipPath id="frame"><rect width="1200" height="420" rx="28"/></clipPath>
+    <style>
+      .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace; }
+      .orb { animation: drift 16s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+      .o2 { animation-duration: 20s; animation-delay: -7s; } .o3 { animation-duration: 24s; animation-delay: -12s; }
+      @keyframes drift { 0% { transform: translate(0,0) scale(1) } 50% { transform: translate(70px,-30px) scale(1.15) } 100% { transform: translate(-50px,25px) scale(.9) } }
+      .rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+      .r2 { animation-delay: .12s } .r3 { animation-delay: .24s } .r4 { animation-delay: .36s } .r5 { animation-delay: .5s }
+      @keyframes rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+      .float { animation: float 6s ease-in-out infinite; }
+      @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+      .pulse { animation: pulse 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1 } 50% { transform: scale(1.7); opacity: .5 } }
+      .row { font-size: 14.5px; font-weight: 600; fill: #E2E8F0; }
+      .rowsub { font-size: 11.5px; fill: #64748B; }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="420" fill="url(#bg)"/>
+    <circle class="orb" cx="200" cy="90" r="170" fill="#7C5CFF" opacity="0.5" filter="url(#blur)"/>
+    <circle class="orb o2" cx="1020" cy="330" r="190" fill="#0EA5E9" opacity="0.42" filter="url(#blur)"/>
+    <circle class="orb o3" cx="620" cy="420" r="140" fill="#10B981" opacity="0.28" filter="url(#blur)"/>
+    <rect width="1200" height="420" fill="url(#grid)"/>
+  </g>
+  <rect x="0.75" y="0.75" width="1198.5" height="418.5" rx="27.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5"/>
+  <rect x="80" y="414" width="1040" height="2.5" rx="1.25" fill="url(#edge)"/>
+
+  <!-- ================= left: copy ================= -->
+  <g class="sans">
+    <g class="rise">
+      <rect x="60" y="62" width="336" height="32" rx="16" fill="#7C5CFF" fill-opacity="0.14" stroke="#A78BFA" stroke-opacity="0.45"/>
+      <circle class="pulse" cx="82" cy="78" r="4.5" fill="#34D399"/>
+      <text x="96" y="83" class="mono" font-size="12.5" font-weight="600" letter-spacing="2.2" fill="#C4B5FD">TRUST LAYER FOR TECH HIRING</text>
+    </g>
+    <text class="rise r2" x="56" y="178" font-size="84" font-weight="800" letter-spacing="-2.5" fill="url(#ink)">ResumeProof</text>
+    <text class="rise r3" x="60" y="228" font-size="20.5" font-weight="500" fill="#CBD5E1">Cross-checks resume claims against real GitHub evidence,</text>
+    <text class="rise r3" x="60" y="257" font-size="20.5" font-weight="500" fill="#CBD5E1">scores them deterministically, and delivers signed results.</text>
+
+    <g class="rise r4" font-size="13.5" font-weight="700">
+      <rect x="60" y="292" width="196" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.05" stroke="#A78BFA" stroke-opacity="0.5"/>
+      <circle cx="82" cy="310" r="4.5" fill="#A78BFA"/>
+      <text x="96" y="315" fill="#E9D5FF">202 Accepted · async</text>
+
+      <rect x="268" y="292" width="182" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.05" stroke="#22D3EE" stroke-opacity="0.5"/>
+      <circle cx="290" cy="310" r="4.5" fill="#22D3EE"/>
+      <text x="304" y="315" fill="#CFFAFE">6-stage LangGraph</text>
+
+      <rect x="462" y="292" width="206" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.05" stroke="#34D399" stroke-opacity="0.5"/>
+      <circle cx="484" cy="310" r="4.5" fill="#34D399"/>
+      <text x="498" y="315" fill="#D1FAE5">HMAC-signed webhooks</text>
+    </g>
+    <text class="rise r5 mono" x="60" y="364" font-size="13" fill="#64748B">Node.js · Python · Next.js · PostgreSQL · Redis</text>
+  </g>
+
+  <!-- ================= right: live verification card ================= -->
+  <g class="sans float">
+    <g filter="url(#shadow)">
+      <rect x="740" y="52" width="410" height="318" rx="22" fill="url(#card)" stroke="url(#cardStroke)" stroke-width="1.8"/>
+    </g>
+    <!-- window chrome -->
+    <circle cx="764" cy="78" r="5" fill="#F87171"/><circle cx="782" cy="78" r="5" fill="#FBBF24"/><circle cx="800" cy="78" r="5" fill="#34D399"/>
+    <text x="820" y="83" class="mono" font-size="12" fill="#94A3B8">POST /v1/verify</text>
+
+    <!-- status pill: processing → complete -->
+    <g>
+      <rect x="1032" y="66" width="100" height="24" rx="12" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24" stroke-opacity=".55"/>
+      <text x="1082" y="82" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FDE68A">processing</text>
+      <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="1;1;0;0;1" keyTimes="0;0.8;0.82;0.98;1"/>
+    </g>
+    <g opacity="0">
+      <rect x="1032" y="66" width="100" height="24" rx="12" fill="#34D399" fill-opacity=".16" stroke="#34D399" stroke-opacity=".65"/>
+      <text x="1082" y="82" text-anchor="middle" font-size="11.5" font-weight="700" fill="#A7F3D0">complete</text>
+      <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.8;0.82;0.98;1"/>
+    </g>
+    <line x1="740" y1="102" x2="1150" y2="102" stroke="#FFFFFF" stroke-opacity=".07"/>
+
+    <!-- steps light up in order: .10 .25 .40 .55 .70 -->
+    <g>
+      <g opacity=".35">
+        <circle cx="772" cy="134" r="11" fill="#A78BFA" fill-opacity=".2" stroke="#A78BFA"/>
+        <path d="M767 134l3.5 3.5 6-7" stroke="#E9D5FF" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <text class="row" x="794" y="132">Extract resume claims</text>
+        <text class="rowsub mono" x="794" y="148">extract_resume_claims</text>
+        <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values=".35;.35;1;1;.35" keyTimes="0;0.10;0.12;0.97;1"/>
+      </g>
+      <g opacity=".35">
+        <circle cx="772" cy="182" r="11" fill="#22D3EE" fill-opacity=".2" stroke="#22D3EE"/>
+        <path d="M767 182l3.5 3.5 6-7" stroke="#CFFAFE" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <text class="row" x="794" y="180">Fetch GitHub evidence</text>
+        <text class="rowsub mono" x="794" y="196">fetch_github_data · quality</text>
+        <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values=".35;.35;1;1;.35" keyTimes="0;0.25;0.27;0.97;1"/>
+      </g>
+      <g opacity=".35">
+        <circle cx="772" cy="230" r="11" fill="#F472B6" fill-opacity=".2" stroke="#F472B6"/>
+        <path d="M767 230l3.5 3.5 6-7" stroke="#FCE7F3" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <text class="row" x="794" y="228">AI cross-check</text>
+        <text class="rowsub mono" x="794" y="244">ai_analysis · Groq</text>
+        <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values=".35;.35;1;1;.35" keyTimes="0;0.40;0.42;0.97;1"/>
+      </g>
+      <g opacity=".35">
+        <circle cx="772" cy="278" r="11" fill="#FBBF24" fill-opacity=".2" stroke="#FBBF24"/>
+        <path d="M767 278l3.5 3.5 6-7" stroke="#FEF3C7" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <text class="row" x="794" y="276">Deterministic score</text>
+        <text class="rowsub mono" x="794" y="292">0–100 · verified ≥ 75</text>
+        <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values=".35;.35;1;1;.35" keyTimes="0;0.55;0.57;0.97;1"/>
+      </g>
+      <g opacity=".35">
+        <circle cx="772" cy="326" r="11" fill="#34D399" fill-opacity=".2" stroke="#34D399"/>
+        <path d="M767 326l3.5 3.5 6-7" stroke="#D1FAE5" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <text class="row" x="794" y="324">Signed webhook delivered</text>
+        <text class="rowsub mono" x="794" y="340">x-rp-signature · HMAC-SHA256</text>
+        <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values=".35;.35;1;1;.35" keyTimes="0;0.70;0.72;0.97;1"/>
+      </g>
+    </g>
+
+    <!-- scanning beam -->
+    <rect x="752" y="112" width="386" height="34" rx="10" fill="#FFFFFF" fill-opacity=".045">
+      <animate attributeName="y" dur="7s" repeatCount="indefinite" values="112;112;160;208;256;304;304" keyTimes="0;0.08;0.23;0.38;0.53;0.68;1"/>
+      <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.74;0.78;1"/>
+    </rect>
+  </g>
+</svg>

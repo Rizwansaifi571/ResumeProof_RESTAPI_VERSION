@@ -1,894 +1,703 @@
-# ResumeProof
+<div align="center">
 
-> **The trust layer for technical hiring.**
-> A production-oriented verification platform that cross-checks a candidate's resume claims against GitHub evidence, computes a deterministic confidence score, and delivers signed results to hiring systems asynchronously.
+<img src="assets/readme/hero.svg" alt="ResumeProof: the trust layer for technical hiring" width="100%"/>
 
-[Live Demo](https://www.resumeproof.online/) · [Presentation](https://resumeproof.netlify.app/) · [License](LICENSE) · [Website](https://www.resumeproof.online/)
+<br/>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Architecture](https://img.shields.io/badge/Architecture-Monorepo%20%2B%20Microservices-blue)](#architecture-overview)
-[![Stack](https://img.shields.io/badge/Stack-Node.js%20%7C%20Python%20%7C%20Next.js%20%7C%20PostgreSQL%20%7C%20Redis-black)](#technology-stack)
+<a href="https://www.resumeproof.online/"><img src="https://img.shields.io/badge/Live%20Demo-resumeproof.online-7C3AED?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live demo"/></a>
+<a href="https://resumeproof.netlify.app/"><img src="https://img.shields.io/badge/Presentation-View%20deck-0891B2?style=for-the-badge&logo=netlify&logoColor=white" alt="Presentation"/></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-059669?style=for-the-badge" alt="MIT License"/></a>
 
----
+<br/>
 
-## Summary
+<img src="https://img.shields.io/badge/Node.js-Express%20%C2%B7%20TypeScript-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js"/>
+<img src="https://img.shields.io/badge/Python-FastAPI%20%C2%B7%20LangGraph-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"/>
+<img src="https://img.shields.io/badge/Next.js-14%20%26%2016-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js"/>
+<img src="https://img.shields.io/badge/PostgreSQL-Prisma-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL"/>
+<img src="https://img.shields.io/badge/Redis-BullMQ-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis"/>
+<img src="https://img.shields.io/badge/Groq-LLM-F55036?style=flat-square" alt="Groq"/>
+<a href="devops/README.md"><img src="https://img.shields.io/badge/DevOps-Terraform%20%C2%B7%20K8s%20%C2%B7%20Ansible-7B42BC?style=flat-square&logo=terraform&logoColor=white" alt="DevOps"/></a>
 
-ResumeProof is a multi-surface verification system for modern hiring workflows. It accepts a resume PDF and GitHub identity, validates and queues the request, analyzes the candidate's public code footprint, computes a structured result, stores the outcome, and notifies the client through a webhook.
+<br/><br/>
 
-The repository is organized as a monorepo with four major product surfaces:
+**[Overview](#overview)** &nbsp;·&nbsp;
+**[Architecture](#architecture)** &nbsp;·&nbsp;
+**[Pipeline](#the-verification-pipeline)** &nbsp;·&nbsp;
+**[Scoring](#how-the-score-works)** &nbsp;·&nbsp;
+**[API](#api-reference)** &nbsp;·&nbsp;
+**[Data model](#data-model)** &nbsp;·&nbsp;
+**[Getting started](#getting-started)** &nbsp;·&nbsp;
+**[DevOps](devops/README.md)**
 
-- **MS1**: the public API gateway and transactional backend.
-- **MS2**: the asynchronous verification worker and analysis engine.
-- **Docs Portal**: the public marketing site and authenticated dashboard for API clients.
-- **Hiring Portal**: a recruiter-facing demo experience that consumes ResumeProof results.
-- **Demo Portal**: a separate end-to-end application that shows how a client app can submit candidates into the system.
+</div>
 
----
+<br/>
 
-## Live Demo
+## Overview
 
-- **Production site:** [https://www.resumeproof.online/](https://www.resumeproof.online/)
-- **Presentation:** [ResumeProof — Verify What's on the Resume](https://resumeproof.netlify.app/)
-- **Repository:** this workspace
+> **The trust layer for technical hiring.** ResumeProof is a production-oriented verification platform. It cross-checks a candidate's resume claims against GitHub evidence, computes a deterministic confidence score, and delivers signed results to hiring systems asynchronously.
 
----
+<table>
+<tr>
+<td width="20%" align="center"><h3>5</h3><sub>product surfaces</sub></td>
+<td width="20%" align="center"><h3>6</h3><sub>LangGraph stages</sub></td>
+<td width="20%" align="center"><h3>100</h3><sub>point deterministic score</sub></td>
+<td width="20%" align="center"><h3>12</h3><sub>Prisma data models</sub></td>
+<td width="20%" align="center"><h3>202</h3><sub>async API, never blocks</sub></td>
+</tr>
+</table>
 
-## Problem Statement
+### The problem
 
-Hiring teams often have to evaluate claims that are difficult to verify quickly:
+Hiring teams have to evaluate claims that are hard to verify quickly. Manual review is slow, inconsistent and hard to audit.
 
-- Does the candidate actually work in the stack listed on the resume?
-- Are the showcased projects genuinely authored by the candidate?
-- Is the GitHub footprint consistent with the career history presented in the CV?
+<table>
+<tr>
+<td width="33%" valign="top"><b>Stack claims</b><br/><sub>Does the candidate actually work in the stack listed on the resume?</sub></td>
+<td width="33%" valign="top"><b>Project authorship</b><br/><sub>Are the showcased projects genuinely authored by the candidate?</sub></td>
+<td width="33%" valign="top"><b>Career consistency</b><br/><sub>Is the GitHub footprint consistent with the career history in the CV?</sub></td>
+</tr>
+</table>
 
-Manual review is slow, inconsistent, and difficult to audit. ResumeProof addresses that gap by converting unstructured resume claims into a measurable, evidence-based verification workflow.
+### The solution
 
----
+ResumeProof treats verification as a **system design problem** rather than a simple API call. It turns unstructured resume claims into a measurable, evidence-based workflow.
 
-## Solution Overview
-
-ResumeProof treats verification as a system design problem rather than a simple API call.
-
-1. A client submits a resume and GitHub URL to **MS1**.
+1. A client submits a resume and a GitHub URL to **MS1**, which returns `202 Accepted` immediately.
 2. MS1 validates the request, stores a transaction, and pushes a job to **Redis** through **BullMQ**.
-3. **MS2** consumes the job, extracts resume claims, fetches GitHub evidence, runs an AI-assisted verification pipeline, and calculates a confidence score.
-4. MS2 persists the final result and posts it back to MS1 through an internal authenticated channel.
-5. MS1 can later expose the result to the client via polling, dashboard views, or webhook delivery.
+3. **MS2** consumes the job. It extracts resume claims, fetches GitHub evidence, runs an AI-assisted pipeline and calculates a confidence score.
+4. MS2 persists the result and posts it back to MS1 through an internal authenticated channel.
+5. MS1 exposes the result through polling and dashboards, and delivers it as an **HMAC-signed webhook**.
 
-This design keeps the public API responsive while moving expensive analysis into an isolated worker tier.
+The public API stays responsive while the expensive analysis runs in an isolated worker tier.
 
----
+### Product surfaces
 
-## Key Features
+| | Surface | Stack | Role |
+|:--:|:--|:--|:--|
+| 🟣 | **MS1** | Express · TypeScript · Prisma · BullMQ | Public API gateway and transactional backend |
+| 🔵 | **MS2** | FastAPI · LangGraph · Groq · PyGithub | Asynchronous verification worker and analysis engine |
+| 🟢 | **Docs Portal** | Next.js 14 · React 18 · Tailwind | Marketing site and authenticated client dashboard |
+| 🩷 | **Hiring Portal** | Next.js 16 · React 19 · PostgreSQL | Recruiter-facing demo that consumes ResumeProof results |
+| 🟠 | **Demo Portal** | React + Vite · Express | End-to-end example of a client app integrating the API |
 
-- Resume PDF intake with validation and fail-fast parsing.
-- API key-based request authentication for client integrations.
-- JWT-based authenticated dashboard access for portal users.
-- Asynchronous verification via Redis and BullMQ.
-- AI-assisted GitHub and resume claim analysis with LangGraph orchestration.
-- Deterministic confidence scoring with structured flags.
-- Signed webhook delivery for downstream systems.
-- Client dashboard for API keys, usage, profile, and webhook settings.
-- Recruiter-facing hiring portal that visualizes candidate verification state.
-- Separate demo portal showing how a customer application integrates with the API.
-- Database-backed transactions, jobs, results, webhook deliveries, and audit logs.
-- Telemetry and timing instrumentation in the gateway service.
+<br/>
 
----
+## Architecture
 
-## Architecture Overview
+<img src="assets/readme/system.svg" alt="ResumeProof system map: clients, MS1, Redis, MS2, PostgreSQL, GitHub, Groq and webhooks" width="100%"/>
 
-ResumeProof is built as a set of coordinated services rather than a single monolith.
+ResumeProof is built as a set of coordinated services rather than a single monolith. That separation improves fault isolation, keeps the public API responsive, and makes each surface independently deployable.
 
-- **MS1** owns client-facing API traffic, authentication, request validation, quota checks, transactional persistence, polling endpoints, and internal result intake.
-- **MS2** owns the compute-heavy verification pipeline, external data retrieval, AI orchestration, score calculation, and webhook handoff back to MS1.
-- **Docs Portal** gives API consumers a polished interface for onboarding and operational control.
-- **Hiring Portal** simulates the recruiter-side consumer of verification results.
-- **Demo Portal** demonstrates an integrated candidate application flow with webhook handling.
+<details>
+<summary><b>What each component owns</b></summary>
+<br/>
 
-This separation improves fault isolation, keeps the public API responsive, and makes each surface independently deployable.
+| Component | Responsibilities |
+|:--|:--|
+| **MS1** | Client-facing API traffic, authentication, request validation, quota checks, transactional persistence, polling endpoints, internal result intake, webhook signing |
+| **MS2** | The compute-heavy pipeline: external data retrieval, AI orchestration, score calculation, handoff back to MS1 |
+| **Redis + BullMQ** | Durable asynchronous scheduling between request intake and verification |
+| **PostgreSQL** | Authoritative state: clients, API keys, sessions, transactions, jobs, results, webhook deliveries, audit logs |
+| **Docs Portal** | Onboarding and operational control for API consumers |
+| **Hiring Portal** | Simulates the recruiter-side consumer of verification results |
+| **Demo Portal** | Shows an integrated candidate application flow with webhook handling |
 
----
+</details>
 
-## High-Level System Architecture
-
-The diagrams below mirror the attached architecture references from the project brief and the implementation in the repository.
-
-```mermaid
-flowchart LR
-  Client[Client App / ATS / Hiring Portal]
-  MS1[Microservice 1\nAPI Gateway + TypeScript]
-  Redis[(Redis + BullMQ)]
-  MS2[Microservice 2\nWorker + Python + LangGraph]
-  PG[(PostgreSQL)]
-  Webhook[Signed Webhook Delivery]
-
-  Client -- POST /v1/verify --> MS1
-  MS1 -- persist transaction --> PG
-  MS1 -- enqueue job --> Redis
-  Redis -- consume job --> MS2
-  MS2 -- read/write results --> PG
-  MS2 -- internal POST /internal/result --> MS1
-  MS1 -- webhook callback --> Client
-```
-
-### What each component does
-
-- **Client App / ATS / Hiring Portal** submits the candidate resume payload and receives the verification outcome later.
-- **MS1** authenticates the caller, validates the resume upload, creates the transaction record, and queues the work.
-- **Redis + BullMQ** provides durable asynchronous scheduling between request intake and verification execution.
-- **MS2** performs the expensive verification workflow using GitHub data, resume extraction, AI analysis, and score calculation.
-- **PostgreSQL** stores the authoritative state: clients, API keys, transactions, jobs, results, webhook deliveries, and audit logs.
-- **Signed Webhook Delivery** pushes verified results back to the client integration endpoint.
-
----
-
-## Detailed Request Lifecycle
+### Request lifecycle
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Segoe UI, Inter, sans-serif","actorBkg":"#1E1B4B","actorBorder":"#A78BFA","actorTextColor":"#F8FAFC","actorLineColor":"#8B5CF6","signalColor":"#8B5CF6","signalTextColor":"#8B5CF6","labelBoxBkgColor":"#0E7490","labelBoxBorderColor":"#22D3EE","labelTextColor":"#FFFFFF","loopTextColor":"#0891B2","noteBkgColor":"#FEF3C7","noteBorderColor":"#F59E0B","noteTextColor":"#78350F","activationBkgColor":"#22D3EE","activationBorderColor":"#0891B2","sequenceNumberColor":"#FFFFFF"}}}%%
 sequenceDiagram
-  participant C as Client App
-  participant M1 as MS1 API
-  participant R as Redis Queue
-  participant M2 as MS2 Worker
-  participant DB as PostgreSQL
-  participant W as Webhook Endpoint
+    autonumber
+    participant C as Client App
+    participant M1 as MS1 API
+    participant R as Redis · BullMQ
+    participant M2 as MS2 Worker
+    participant DB as PostgreSQL
+    participant W as Webhook Endpoint
 
-  C->>M1: POST /v1/verify (API key + PDF + GitHub URL)
-  M1->>M1: Authenticate request and validate payload
-  M1->>DB: Create Transaction (pending)
-  M1->>DB: Create Job (queued)
-  M1->>R: Enqueue BullMQ job
-  M1-->>C: 202 Accepted + trackingId
-  R-->>M2: Deliver queued job
-  M2->>M2: Extract resume claims
-  M2->>M2: Fetch GitHub evidence
-  M2->>M2: Run AI verification and scoring
-  M2->>DB: Save Result and update Job/Transaction
-  M2->>M1: POST /internal/result (signed internal secret)
-  M1->>W: POST signed webhook payload
-  W-->>M1: 2xx or retryable failure
+    rect rgba(167, 139, 250, 0.12)
+    C->>+M1: POST /v1/verify (x-api-key · resume.pdf · githubUrl)
+    M1->>M1: authenticate key · quota · PDF magic bytes · Zod
+    M1->>DB: create Transaction + Job
+    M1->>R: enqueue on verification-queue
+    M1-->>-C: 202 Accepted { transactionId, trackingId, status: "queued" }
+    end
+
+    rect rgba(34, 211, 238, 0.12)
+    R->>+M2: deliver job
+    M2->>M2: extract claims → GitHub evidence → AI analysis → score
+    M2->>DB: save Result · update Job / Transaction
+    M2->>-M1: POST /internal/result (X-Internal-Secret)
+    end
+
+    rect rgba(52, 211, 153, 0.12)
+    M1->>W: POST payload · x-rp-signature (HMAC-SHA256)
+    W-->>M1: 2xx, or a retryable failure that is recorded
+    C->>M1: GET /v1/verify/:trackingId (optional polling)
+    end
 ```
 
-### Control flow notes
+> [!NOTE]
+> **Control-flow guarantees**
+> - The API returns **202 Accepted**, so the client never waits on AI analysis.
+> - The queue decouples request volume from worker throughput.
+> - MS2 writes to the database before and after the internal handoff, so verification state never lives only in memory.
+> - Webhook delivery is tracked separately from verification success.
 
-- The API returns **202 Accepted** so the client never waits on AI analysis.
-- The job queue decouples request volume from worker throughput.
-- MS2 updates the database before and after internal handoff so verification state is never only in memory.
-- Webhook delivery is treated as a separate concern from verification success.
+<br/>
 
----
+## The verification pipeline
 
-## Technology Stack
+<img src="assets/readme/pipeline.svg" alt="Six-stage LangGraph pipeline with a terminal error route" width="100%"/>
 
-| Layer | Technologies | Purpose |
-|---|---|---|
-| Frontend portal | Next.js 14, React 18, Tailwind CSS, Axios | Marketing site, auth views, dashboard surfaces |
-| Hiring portal | Next.js 16, React 19, Tailwind CSS, PostgreSQL client libraries | Recruiter-facing demo application |
-| Demo portal frontend | React, Vite, React Router | Candidate submission and application UI |
-| Demo portal backend | Node.js, Express, TypeScript | Demo application backend and webhook consumer |
-| API gateway (MS1) | Node.js, Express, TypeScript, Prisma, BullMQ, Zod, OpenTelemetry, Helmet, CORS, Multer | Public API, validation, persistence, queueing, telemetry |
-| Worker (MS2) | Python, FastAPI, LangGraph, LangChain ecosystem, Groq, PyGithub, httpx | Verification orchestration and analysis |
-| Data layer | PostgreSQL | Clients, keys, transactions, jobs, results, webhooks, audit logs |
-| Queueing | Redis, BullMQ | Asynchronous job execution |
-| Auth | JWT, bcrypt, HMAC signatures | Client auth, dashboard sessions, signed webhook handling |
-| Observability | Structured logging, timing middleware, OpenTelemetry hooks | Operational visibility and traceability |
-| Deployment | Docker Compose, environment-based configuration | Local and production runtime orchestration |
+MS2 orchestrates verification as a **LangGraph state machine**. Every stage enriches a shared graph state, and a conditional router sends any failure straight to `terminal_error`. A broken stage ends the run cleanly with `status: error` and a `PIPELINE_ERROR` flag instead of hanging the job.
 
----
+| # | Node | What it does |
+|:--:|:--|:--|
+| 01 | `extract_resume_claims` | Uses Groq to extract claimed skills and projects from the resume |
+| 02 | `fetch_github_data` | Collects repositories, commits, languages and account age |
+| 03 | `analyze_github_quality` | Derives authenticity, contribution cadence, fork ratio and README coverage |
+| 04 | `ai_analysis` | AI cross-check that matches claimed projects and skills against the evidence |
+| 05 | `score_calculation` | Deterministic 0–100 score, status and auto-flags |
+| 06 | `build_final_result` | Assembles the result and hands it back to MS1 |
 
-## Folder Structure
+<br/>
 
-```text
-.
-├── README.md
-├── LICENSE
-├── docker-compose.yml
-├── prisma/
-│   ├── schema.prisma
-│   └── schema.sql
-├── ms1/
-│   ├── src/
-│   │   ├── config/
-│   │   ├── controllers/
-│   │   ├── errors/
-│   │   ├── jobs/
-│   │   ├── middlewares/
-│   │   ├── repositories/
-│   │   ├── routes/
-│   │   ├── schemas/
-│   │   ├── services/
-│   │   ├── types/
-│   │   └── utils/
-│   └── package.json
-├── ms2/
-│   ├── app/
-│   │   ├── analyzers/
-│   │   ├── services/
-│   │   ├── utils/
-│   │   └── workers/
-│   └── requirements.txt
-├── docs-portal/
-│   ├── app/
-│   ├── components/
-│   └── lib/
-├── hiring-portal/
-│   ├── app/
-│   ├── components/
-│   ├── data/
-│   └── lib/
-└── demo-portal/
-    ├── backend/
-    └── frontend/
-```
+## How the score works
 
-### How to read the tree
+<img src="assets/readme/score.svg" alt="Confidence score anatomy: weighted categories, status thresholds and auto-flags" width="100%"/>
 
-- **`ms1/`** contains the transactional backend and public API.
-- **`ms2/`** contains the asynchronous analysis pipeline and worker runtime.
-- **`docs-portal/`** contains the public site and authenticated dashboard.
-- **`hiring-portal/`** contains a demo recruiter experience and local candidate data store.
-- **`demo-portal/`** contains a separate end-to-end demo with a backend and frontend split.
-- **`prisma/`** contains the canonical data model for the main backend.
+The AI interprets the evidence, but **the score itself is computed by plain, auditable rules**. The same inputs always produce the same score, and every point traces back to a rule.
 
----
+<details>
+<summary><b>Exact scoring rules</b></summary>
+<br/>
 
-## Application Workflow
+| Category | Max | Rule |
+|:--|:--:|:--|
+| GitHub legitimacy | 20 | +5 each for ≥ 5 repos, ≥ 15 repos, ≥ 100 commits, and account age ≥ 180 days |
+| Project verification | 35 | `verified ÷ claimed × 35`. A neutral +15 if no projects are claimed, and a +15 floor when none verify but there are ≥ 50 commits |
+| Commit authorship | 15 | The candidate authored commits on a matched project, or the profile has any commits at all |
+| Skill alignment | 20 | Share of claimed skills found in GitHub languages or AI-verified skills |
+| Quality bonus | 10 | +5 authenticity ≥ 70 · +3 consistent contribution pattern · +2 README coverage ≥ 50% |
 
-### 1. Client onboarding
-- A client registers from the Docs Portal.
-- MS1 creates the client record, sends verification emails, and issues authentication tokens.
-- The client generates one or more API keys and configures a webhook URL.
+| Status | Range |
+|:--|:--|
+| 🟢 `verified` | ≥ 75 |
+| 🟡 `flagged` | 50–74 |
+| 🔴 `rejected` | < 50 |
 
-### 2. Verification submission
-- The client application sends a resume PDF and GitHub URL to `POST /v1/verify`.
-- MS1 authenticates the API key and validates that the upload is a PDF.
-- MS1 persists a `Transaction` and `Job`, then returns a tracking identifier.
+</details>
 
-### 3. Worker processing
-- MS2 pulls the job from Redis.
-- The worker extracts resume claims, checks GitHub existence, fetches raw evidence, and executes the LangGraph pipeline.
-- The analysis stage computes confidence, flags, matched skills, and supporting evidence.
+<br/>
 
-### 4. Result persistence and delivery
-- MS2 saves the `Result` and updates job/transaction status.
-- MS2 posts the final result back to MS1 using the internal secret.
-- MS1 signs and dispatches the webhook to the client endpoint.
+## Key features
 
-### 5. Review and monitoring
-- The client can poll verification status using the tracking ID.
-- The Docs Portal dashboard shows profile, quota, webhook status, and API key management.
-- The Hiring Portal shows recruiters candidate verification state and confidence score.
+<table>
+<tr>
+<td width="50%" valign="top">
 
----
+**Verification engine**
+- Resume PDF intake with fail-fast validation
+- Asynchronous processing through Redis and BullMQ
+- AI-assisted claim analysis orchestrated by LangGraph
+- Deterministic confidence scoring with structured flags
+- HMAC-signed webhook delivery to downstream systems
 
-## Feature Walkthrough
+</td>
+<td width="50%" valign="top">
 
-### MS1 gateway
-- Request validation using Zod and PDF magic-byte checks.
-- API key authentication with hashed key lookup and prefix matching.
-- JWT authentication for the client dashboard and settings routes.
-- Quota enforcement for verification submissions.
-- Transactional persistence for jobs and results.
-- Internal result ingestion with a shared secret.
-- Timing and telemetry hooks for request visibility.
+**Platform**
+- API-key auth for integrations and JWT auth for the dashboard
+- Client dashboard for API keys, usage, profile and webhooks
+- Recruiter-facing hiring portal and a standalone demo portal
+- Persisted transactions, jobs, results, deliveries and audit logs
+- Telemetry and response-timing instrumentation in the gateway
 
-### MS2 worker
-- Background worker lifecycle managed by FastAPI lifespan hooks.
-- Resume extraction and claim normalization.
-- GitHub verification and repository evidence collection.
-- LangGraph orchestration with fallbacks and terminal error handling.
-- Confidence score computation based on evidence and flags.
-- Database updates plus webhook handoff back to MS1.
+</td>
+</tr>
+</table>
 
-### Docs Portal
-- Marketing homepage.
-- Sign-in and registration flow.
-- Dashboard overview with usage meter and profile state.
-- Webhook configuration and API key management screens.
-- API-oriented copy that explains the product for integrators.
+<details>
+<summary><b>Feature walkthrough by surface</b></summary>
+<br/>
 
-### Hiring Portal
-- Public candidate flow.
-- Admin dashboard with a local data source.
-- Status view that surfaces verification lifecycle and confidence.
-- Webhook receiver for signed result updates.
+**MS1 gateway**
+- Request validation with Zod and PDF magic-byte checks
+- API key authentication with prefix lookup and bcrypt comparison
+- JWT authentication for the client dashboard and settings routes
+- Quota enforcement for verification submissions
+- Transactional persistence for jobs and results
+- Internal result ingestion with a shared secret
+- Timing and OpenTelemetry hooks for request visibility
 
-### Demo Portal
-- Applicant submission frontend.
-- Demo backend that forwards a resume to ResumeProof.
-- Local candidate persistence and webhook receiver.
+**MS2 worker**
+- Background worker lifecycle managed by FastAPI lifespan hooks
+- Resume extraction and claim normalization
+- GitHub verification and repository evidence collection
+- LangGraph orchestration with terminal error handling
+- Confidence score computation from evidence and flags
+- Database updates plus handoff back to MS1
 
----
+**Docs Portal**
+- Marketing homepage and API-oriented product copy
+- Sign-in, registration, email verification and password reset
+- Dashboard overview with usage meter and profile state
+- Webhook configuration and API key management
 
-## Core Modules
+**Hiring Portal**
+- Public candidate flow
+- Admin dashboard backed by its own candidate store
+- Status view showing the verification lifecycle and confidence
+- Webhook receiver for signed result updates
 
-### MS1
-- `config/`: environment parsing, Redis, Prisma, telemetry, and metrics.
-- `controllers/`: request handlers for verification, auth, keys, usage, settings, internal callbacks, and admin.
-- `middlewares/`: API key auth, JWT auth, admin auth, upload handling, quota enforcement, response timing, and request validation.
-- `repositories/`: data access for keys, clients, transactions, results, jobs, and webhooks.
-- `services/`: business logic for verification, email, JWT, API keys, queueing, PDFs, audit logs, and webhooks.
-- `routes/`: versioned routing and route composition.
-- `jobs/`: scheduled cleanup of stale data.
-- `utils/`: tracking IDs, logging, and PDF validation helpers.
+**Demo Portal**
+- Applicant submission frontend
+- Demo backend that forwards a resume to ResumeProof
+- Local candidate persistence and webhook receiver
 
-### MS2
-- `analyzers/`: claim extraction, GitHub data analysis, quality analysis, AI verification, and confidence scoring.
-- `services/`: database and webhook delivery helpers.
-- `workers/`: queue consumer entry point.
-- `utils/`: GitHub and logging support.
+</details>
 
-### Docs Portal
-- `app/`: Next.js App Router pages for marketing, login, registration, reset flows, docs, and dashboard.
-- `components/`: reusable UI blocks for keys, usage, navigation, and API code samples.
-- `lib/`: API client, auth token helpers, site copy, and shared types.
+<br/>
 
-### Hiring Portal
-- `app/`: recruiter UI, status pages, and internal API routes.
-- `components/`: home and status visual components.
-- `data/`: local candidate dataset.
-- `lib/`: candidate store utilities and types.
-
-### Demo Portal
-- `backend/`: Express API that forwards applications to ResumeProof.
-- `frontend/`: React app that simulates a customer-facing application flow.
-
----
-
-## Authentication & Authorization
-
-ResumeProof uses multiple auth layers because different actors have different trust boundaries.
-
-### Client API authentication
-- Public API consumers authenticate via `x-api-key` on MS1 verification and polling endpoints.
-- API keys are stored hashed in PostgreSQL and matched by prefix plus bcrypt comparison.
-- MS1 supports active key rotation and key revocation.
-
-### Dashboard authentication
-- Client-facing dashboard routes use JWT access tokens and refresh tokens.
-- Auth flows include register, email verification, login, refresh, logout, forgot-password, and reset-password.
-- Settings and usage endpoints are protected by JWT middleware.
-
-### Internal service authentication
-- MS2 posts results back to MS1 using `X-Internal-Secret`.
-- MS1 rejects internal writes if the secret does not match the configured value.
-
-### Webhook verification
-- Client webhook receivers can validate delivery payloads with HMAC signatures.
-- The demo and hiring surfaces both include webhook handlers that verify message integrity before accepting results.
-
----
-
-## Database Design
-
-The primary Prisma schema models the verification workflow explicitly.
-
-| Model | Purpose |
-|---|---|
-| `Client` | Customer account, plan, webhook URL, webhook secret, and relationships to keys, transactions, deliveries, and audit logs. |
-| `ApiKey` | Hashed API keys with prefix, label, rotation state, and last-used metadata. |
-| `Transaction` | One verification request, including tracking ID, GitHub URL, resume metadata, and lifecycle status. |
-| `Job` | Queue-level execution state with BullMQ job ID, retry metadata, and timestamps. |
-| `Result` | Final confidence score, flags, evidence payloads, and computed verification output. |
-| `WebhookDelivery` | Delivery attempt history, response metadata, retry scheduling, and success state. |
-| `AuditLog` | Event stream for important client actions and system activity. |
-
-### Design notes
-
-- Transactions and jobs are separated so request intake and worker execution can evolve independently.
-- Results are stored separately from transactions to support retries and richer analysis payloads.
-- Webhook delivery history is first-class so operators can reason about failure modes.
-- Audit logs provide an operational trail for sensitive actions like key creation and verification submission.
-
----
-
-## API Overview
-
-### Public client API on MS1
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `POST` | `/v1/auth/register` | Register a client account. |
-| `GET` | `/v1/auth/verify-email` | Verify a new account via token. |
-| `POST` | `/v1/auth/login` | Create a dashboard session. |
-| `POST` | `/v1/auth/refresh` | Rotate the access token. |
-| `POST` | `/v1/auth/logout` | Revoke a refresh token. |
-| `POST` | `/v1/auth/forgot-password` | Request a password reset. |
-| `POST` | `/v1/auth/reset-password` | Complete a password reset. |
-| `POST` | `/v1/keys/generate` | Generate a new API key. |
-| `GET` | `/v1/keys` | List API keys. |
-| `DELETE` | `/v1/keys/:keyId` | Revoke an API key. |
-| `GET` | `/v1/settings/profile` | Fetch dashboard profile details. |
-| `POST` | `/v1/settings/webhook` | Update webhook configuration. |
-| `GET` | `/v1/usage` | Fetch quota and usage stats. |
-| `POST` | `/v1/verify` | Submit a verification request. |
-| `GET` | `/v1/verify/:trackingId` | Poll verification status. |
-| `POST` | `/internal/result` | Accept the worker result from MS2. |
-
-### Administrative API on MS1
-
-- `/v1/admin/auth`
-- `/v1/admin/stats`
-- `/v1/admin/clients`
-- `/v1/admin/jobs`
-- `/v1/admin/system`
-
-### Supporting routes
-
-- `/health` for readiness-style health checks.
-
-### Example request flow
+## API reference
 
 ```bash
-curl -X POST http://localhost:7000/v1/verify \
+curl -X POST http://localhost:7002/v1/verify \
   -H "x-api-key: rp_live_your_key_here" \
   -F "resume=@resume.pdf" \
-  -F "githubUrl=https://github.com/user/repo"
+  -F "githubUrl=https://github.com/octocat"
 ```
 
----
+```jsonc
+// 202 Accepted
+{
+  "transactionId": "c684eca8-96c1-408e-8890-77d4f9dd93a0",
+  "trackingId": "req_6f9bce1706e0d730d5287f1215861977",
+  "status": "queued"
+}
+```
 
-## Validation Strategy
+Then poll `GET /v1/verify/:trackingId`, or wait for the signed webhook.
 
-ResumeProof validates requests at multiple layers to fail early and keep bad data out of the pipeline.
+<details>
+<summary><b>Public client API (MS1)</b></summary>
+<br/>
 
-- **File validation**: MS1 checks that uploads exist and match PDF magic bytes.
-- **Payload validation**: Zod schemas validate auth, settings, key, and verification request bodies.
-- **Auth validation**: API keys, JWTs, and internal secrets are all checked in dedicated middleware.
-- **Webhook validation**: delivery receivers verify HMAC signatures before processing payloads.
-- **Worker validation**: MS2 routes the graph through a terminal error path if any stage fails.
+| Method | Endpoint | Auth | Purpose |
+|:--|:--|:--|:--|
+| `POST` | `/v1/auth/register` | — | Register a client account |
+| `GET` | `/v1/auth/verify-email` | token | Verify a new account |
+| `POST` | `/v1/auth/login` | — | Create a dashboard session |
+| `POST` | `/v1/auth/refresh` | refresh token | Rotate the access token |
+| `POST` | `/v1/auth/logout` | refresh token | Revoke a refresh token |
+| `POST` | `/v1/auth/forgot-password` | — | Request a password reset |
+| `POST` | `/v1/auth/reset-password` | token | Complete a password reset |
+| `POST` | `/v1/keys/generate` | JWT | Generate a new API key |
+| `GET` | `/v1/keys` | JWT | List API keys |
+| `DELETE` | `/v1/keys/:keyId` | JWT | Revoke an API key |
+| `GET` | `/v1/settings/profile` | JWT | Fetch dashboard profile details |
+| `POST` | `/v1/settings/webhook` | JWT | Update webhook configuration |
+| `GET` | `/v1/usage` | JWT | Fetch quota and usage stats |
+| `POST` | `/v1/verify` | API key | Submit a verification request → `202` |
+| `GET` | `/v1/verify/:trackingId` | API key | Poll verification status |
+| `POST` | `/internal/result` | internal secret | Accept the worker result from MS2 |
+| `GET` | `/health` | — | Readiness-style health check |
 
-This layered strategy prevents malformed requests from reaching the queue or analysis stages.
+**Admin API:** `/v1/admin/auth` · `/v1/admin/stats` · `/v1/admin/clients` · `/v1/admin/jobs` · `/v1/admin/system`
 
----
+</details>
 
-## Error Handling Strategy
+<details>
+<summary><b>Verifying a webhook signature</b></summary>
+<br/>
 
-- Application errors use a shared `AppError` type in MS1.
-- Unmatched routes fall through to a structured 404 error.
-- Global error middleware formats responses consistently.
-- MS2 catches node-level exceptions and routes to a terminal error node.
-- Webhook delivery failures are logged and stored so the analysis pipeline does not disappear with a transient callback failure.
-- The hiring and demo portals return explicit JSON errors for invalid forms, missing configuration, and signature mismatches.
+MS1 signs the raw JSON body with your webhook secret and sends the hex digest in `x-rp-signature`:
 
----
+```js
+import crypto from "node:crypto";
 
-## Security Considerations
+function isValidResumeProofWebhook(rawBody, signatureHeader, webhookSecret) {
+  const expected = crypto.createHmac("sha256", webhookSecret).update(rawBody).digest("hex");
+  const received = signatureHeader ?? "";
+  return received.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(received), Buffer.from(expected));
+}
+```
 
-- API keys are stored hashed, not in plaintext.
-- API key prefixes separate live and test-style credentials.
-- JWT secrets, internal secrets, and webhook secrets are separated by responsibility.
-- HMAC signatures protect webhook payload integrity.
-- Dashboard endpoints are isolated behind JWT middleware.
-- PDF uploads are validated before processing.
-- CORS and Helmet are enabled in MS1.
-- Refresh token rotation and revocation are supported.
-- The worker uses an internal secret when reporting results back to MS1.
+Compute the HMAC over the **raw** request body before parsing the JSON.
 
----
+</details>
 
-## Performance Optimizations
+<br/>
 
-- Verification requests return `202 Accepted` instead of blocking on analysis.
-- BullMQ offloads expensive verification to a worker queue.
-- MS2 runs as a background consumer so compute-heavy tasks do not affect request latency.
-- Prisma transactions keep multi-step database writes consistent.
-- Response timing middleware and telemetry improve operational visibility.
-- The worker and gateway can be scaled independently if traffic increases.
-- The Docs Portal caches state on the client side and only fetches dashboard data when needed.
+## Security model
 
----
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Segoe UI, Inter, sans-serif","lineColor":"#8B5CF6"}}}%%
+flowchart LR
+    AC(["API client"]) -->|"x-api-key · bcrypt match"| M1
+    DU(["Dashboard user"]) -->|"JWT access + refresh rotation"| M1
+    AD(["Admin"]) -->|"admin session"| M1
+    M2["MS2 worker"] -->|"X-Internal-Secret"| M1
+    M1{{"MS1 Gateway<br/>Helmet · CORS · Zod"}} -->|"x-rp-signature · HMAC-SHA256"| WR(["Client webhook receiver"])
 
-## Scalability Considerations
+    classDef actor fill:#1E293B,stroke:#94A3B8,color:#F8FAFC
+    classDef gw fill:#2E1065,stroke:#A78BFA,color:#F8FAFC
+    classDef worker fill:#083344,stroke:#22D3EE,color:#F8FAFC
+    classDef recv fill:#052E16,stroke:#34D399,color:#DCFCE7
+    class AC,DU,AD actor
+    class M1 gw
+    class M2 worker
+    class WR recv
+```
 
-- **Horizontal gateway scaling**: MS1 can scale independently from MS2.
-- **Worker scaling**: additional MS2 workers can consume the same Redis queue.
-- **Database growth**: the schema separates transactional state from result payloads and delivery logs.
-- **Operational isolation**: public API traffic, background compute, and portal traffic are separated by service.
-- **Webhook resiliency**: delivery attempts are tracked so retries can be reasoned about later.
+Each actor crosses its own trust boundary, with a separate secret per responsibility.
 
----
+<details>
+<summary><b>Authentication, validation and hardening details</b></summary>
+<br/>
 
-## Design Decisions & Trade-offs
+**Client API:** consumers authenticate with `x-api-key`. Keys are stored hashed, matched by prefix plus bcrypt, and support rotation and revocation. Prefixes separate live and test credentials.
 
-### Why asynchronous verification?
-A resume-to-GitHub analysis can take time. Returning immediately keeps the API responsive and makes the system usable under load.
+**Dashboard:** JWT access and refresh tokens cover register, email verification, login, refresh, logout, and forgot and reset password. Settings and usage endpoints sit behind JWT middleware.
 
-### Why split MS1 and MS2?
-The public API and the verification worker have different failure modes, resource profiles, and deployment needs. Splitting them reduces blast radius.
+**Internal:** MS2 posts results with `X-Internal-Secret`, and MS1 rejects internal writes when the secret doesn't match.
 
-### Why use both deterministic rules and AI?
-The pipeline combines structured signals with AI-assisted interpretation. That keeps the final score explainable while still capturing nuanced patterns.
+**Webhooks:** receivers validate payloads with HMAC signatures. The hiring and demo portals both verify integrity before accepting results.
 
-### Why store results separately from transactions?
-It allows the system to preserve request state even if result generation or webhook delivery is retried later.
+**Layered validation**
+- File: uploads must exist and match the PDF magic bytes
+- Payload: Zod schemas validate auth, settings, key and verification bodies
+- Auth: API keys, JWTs and internal secrets each have dedicated middleware
+- Worker: any failing graph stage routes to a terminal error node
 
-### Why keep the demo portal separate?
-The demo application shows how a client integration behaves without coupling it to the main product portal.
+**Error handling**
+- A shared `AppError` type in MS1, a structured 404 for unmatched routes, and global error middleware
+- MS2 catches node-level exceptions and routes them to a terminal node
+- Webhook failures are logged and stored, so a transient callback failure can't lose a result
+- The hiring and demo portals return explicit JSON errors for invalid forms, missing configuration and signature mismatches
 
----
+</details>
 
-## Environment Variables
+<br/>
 
-### MS1
+## Data model
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `DATABASE_URL` | Yes | PostgreSQL connection string for the main backend. |
-| `REDIS_URL` | Yes | BullMQ and queue connection string. |
-| `MS1_PORT` | Yes | Public API port. |
-| `NODE_ENV` | No | Runtime environment (`development`, `production`, `test`). |
-| `SMTP_HOST` | Yes | Mail server host for account emails. |
-| `SMTP_PORT` | Yes | Mail server port. |
-| `SMTP_USER` | Yes | SMTP username. |
-| `SMTP_PASS` | Yes | SMTP password. |
-| `SMTP_FROM` | No | Email sender address. |
-| `DOCS_PORTAL_URL` | Yes | Public portal URL used in email links. |
-| `JWT_SECRET` | Yes | JWT signing secret. |
-| `JWT_ACCESS_TTL` | No | Access token lifetime. |
-| `JWT_REFRESH_TTL` | No | Refresh token lifetime. |
-| `INTERNAL_SECRET` | Yes | Shared secret for MS2 internal callbacks. |
-| `OTEL_ENABLED` | No | Enables OpenTelemetry export. |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | No | OTLP collector endpoint. |
-| `OTEL_EXPORTER_OTLP_HEADERS` | No | OTLP auth headers. |
-| `LOG_LEVEL` | No | Logger verbosity. |
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Segoe UI, Inter, sans-serif","primaryColor":"#EDE9FE","primaryTextColor":"#3B0764","primaryBorderColor":"#8B5CF6","lineColor":"#8B5CF6","textColor":"#3B0764","tertiaryColor":"#F5F3FF","tertiaryTextColor":"#3B0764"}}}%%
+erDiagram
+    Client ||--o{ ApiKey : owns
+    Client ||--o{ Transaction : submits
+    Client ||--o{ WebhookDelivery : receives
+    Client |o--o{ AuditLog : "is audited in"
+    Client ||--o{ Session : "signs in with"
+    Client ||--o{ EmailVerification : verifies
+    Client ||--o{ PasswordReset : resets
+    Transaction ||--o| Job : "runs as"
+    Transaction ||--o| Result : produces
+    Transaction ||--o{ WebhookDelivery : notifies
+    Admin ||--o{ AdminSession : "signs in with"
+```
 
-### MS2
+<details>
+<summary><b>All 12 models</b></summary>
+<br/>
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `REDIS_URL` | Yes | Queue connection string. |
-| `DATABASE_URL` | Yes | Main PostgreSQL connection string. |
-| `GROQ_API_KEY` | Yes | AI model access key. |
-| `GITHUB_TOKEN` | Yes | GitHub API token used by the worker. |
-| `INTERNAL_SECRET` | Yes | Shared secret for MS1 callbacks. |
-| `MS1_INTERNAL_URL` | Yes | Internal MS1 base URL. |
-| `MS2_PORT` | No | Worker service port. |
+| Model | Purpose |
+|:--|:--|
+| `Client` | Customer account, plan, webhook URL and secret, and relationships to keys, transactions, deliveries and audit logs |
+| `ApiKey` | Hashed API keys with prefix, label, rotation state and last-used metadata |
+| `Session` | Dashboard refresh-token sessions |
+| `EmailVerification` | Email verification tokens for new accounts |
+| `PasswordReset` | Password reset tokens |
+| `Transaction` | One verification request: tracking ID, GitHub URL, resume metadata and lifecycle status |
+| `Job` | Queue-level execution state: BullMQ job ID, retry metadata and timestamps |
+| `Result` | Final confidence score, flags, evidence payloads and verification output |
+| `WebhookDelivery` | Delivery attempt history, response metadata, retry scheduling and success state |
+| `AuditLog` | Event stream for important client actions and system activity |
+| `Admin` | Platform administrator accounts |
+| `AdminSession` | Administrator sessions |
 
-### Docs Portal
+**Design notes**
+- Transactions and jobs are separate, so request intake and worker execution can evolve independently.
+- Results are stored apart from transactions, to support retries and richer analysis payloads.
+- Webhook delivery history is first-class, so operators can reason about failure modes.
+- Audit logs provide a trail for sensitive actions such as key creation and verification submission.
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `NEXT_PUBLIC_API_URL` | No | Base URL for MS1 API requests. |
+</details>
 
-### Hiring Portal
+<br/>
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `DATABASE_URL` | Yes | Candidate data store. |
-| `ADMIN_KEY` | Yes | Admin dashboard access key. |
-| `RESUMEPROOF_API_KEY` | Yes | API key used when forwarding applications to MS1. |
-| `RESUMEPROOF_API_URL` | Yes | ResumeProof API base URL. |
-| `NEXT_PUBLIC_APP_URL` | No | Public origin used to construct webhook URLs. |
-| `WEBHOOK_SECRET` | Yes | Secret used by the webhook receiver. |
+## Technology stack
 
-### Demo Portal Backend
+| Layer | Technologies | Purpose |
+|:--|:--|:--|
+| API gateway (MS1) | Node.js, Express, TypeScript, Prisma, BullMQ, Zod, OpenTelemetry, Helmet, CORS, Multer | Public API, validation, persistence, queueing, telemetry |
+| Worker (MS2) | Python, FastAPI, LangGraph, Groq, PyGithub, httpx | Verification orchestration and analysis |
+| Docs Portal | Next.js 14, React 18, Tailwind CSS, Axios | Marketing site, auth views, dashboard |
+| Hiring Portal | Next.js 16, React 19, Tailwind CSS, `pg` | Recruiter-facing demo application |
+| Demo Portal | React, Vite, React Router · Express, TypeScript | Candidate submission UI · demo backend and webhook consumer |
+| Data | PostgreSQL · Redis + BullMQ | Authoritative state · asynchronous jobs |
+| Auth | JWT, bcrypt, HMAC signatures | Client auth, dashboard sessions, signed webhooks |
+| Observability | Structured logging, timing middleware, OpenTelemetry | Operational visibility and tracing |
+| Deployment | Docker, Docker Compose, **[Terraform · Kubernetes · Ansible](devops/README.md)** | Local and production runtime orchestration |
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `DEMO_DATABASE_URL` | Yes | Demo backend database connection string. |
-| `DEMO_PORT` | No | Demo backend port. |
-| `RESUMEPROOF_API_KEY` | Yes | API key used to submit verification requests. |
-| `RESUMEPROOF_API_URL` | Yes | ResumeProof API base URL. |
-| `WEBHOOK_SECRET` | Yes | HMAC secret for webhook verification. |
+<br/>
 
-### Demo Portal Frontend
-
-| Variable | Required | Purpose |
-|---|---|---|
-| `VITE_API_URL` | No | Browser-side API base URL. |
-
----
-
-## Installation Guide
+## Getting started
 
 ### Prerequisites
 
-- Node.js 18+ for the TypeScript and Next.js apps.
-- Python 3.10+ for MS2.
-- PostgreSQL.
-- Redis.
-- A Groq API key for the worker.
-- A GitHub token for worker-side GitHub API access.
+| Requirement | Version / notes |
+|:--|:--|
+| Node.js | **20+** (the Next.js 16 hiring portal needs it) |
+| Python | 3.10+ for MS2 |
+| PostgreSQL · Redis | Local install or `docker compose up -d` for Redis |
+| Groq API key | Used by the MS2 worker |
+| GitHub token | Used by MS2 for GitHub API access |
 
-### Install dependencies
+### Install
 
 ```bash
-# Root-level package manager metadata
-npm install
+npm install                                   # root package metadata
 
-# MS1
-cd ms1
-npm install
+(cd ms1                   && npm install)
+(cd docs-portal           && npm install)
+(cd hiring-portal         && npm install)
+(cd demo-portal/frontend  && npm install)
+(cd demo-portal/backend   && npm install)
 
-# Docs Portal
-cd ../docs-portal
-npm install
-
-# Hiring Portal
-cd ../hiring-portal
-npm install
-
-# Demo Portal frontend
-cd ../demo-portal/frontend
-npm install
-
-# Demo Portal backend
-cd ../demo-portal/backend
-npm install
-
-# MS2 Python environment
-cd ../ms2
+cd ms2
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\activate                       # macOS / Linux: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
----
+### Run locally
 
-## Local Development Setup
+| # | Service | Command |
+|:--:|:--|:--|
+| 1 | Infrastructure (Redis) | `docker compose up -d` |
+| 2 | Environment | Create each service's `.env` from the tables below |
+| 3 | MS1 | `cd ms1 && npm run dev` |
+| 4 | MS2 | `cd ms2 && uvicorn app.main:create_app --factory --reload --host 0.0.0.0 --port 3002` |
+| 5 | Docs Portal | `cd docs-portal && npm run dev` |
+| 6 | Hiring Portal | `cd hiring-portal && npm run dev` |
+| 7 | Demo Portal | `cd demo-portal/backend && npm run dev` · `cd demo-portal/frontend && npm run dev` |
 
-### 1. Start infrastructure
+> [!TIP]
+> **Want the whole stack with one command?** The [DevOps guide](devops/README.md) builds MS1, MS2 and the Docs Portal with Postgres and Redis using `terraform apply`, deploys to Kubernetes with `kubectl apply -k`, and verifies everything with Ansible.
+
+<details>
+<summary><b>Environment variables</b></summary>
+<br/>
+
+**MS1**
+
+| Variable | Required | Purpose |
+|:--|:--:|:--|
+| `DATABASE_URL` | ✅ | PostgreSQL connection string |
+| `REDIS_URL` | ✅ | BullMQ and queue connection string |
+| `MS1_PORT` | ✅ | Public API port (default `7002`) |
+| `NODE_ENV` | | `development`, `production` or `test` |
+| `SMTP_HOST` · `SMTP_PORT` · `SMTP_USER` · `SMTP_PASS` | ✅ | Mail server for account emails |
+| `SMTP_FROM` | | Sender address |
+| `DOCS_PORTAL_URL` | ✅ | Public portal URL used in email links |
+| `JWT_SECRET` | ✅ | JWT signing secret |
+| `JWT_ACCESS_TTL` · `JWT_REFRESH_TTL` | | Token lifetimes |
+| `INTERNAL_SECRET` | ✅ | Shared secret for MS2 callbacks |
+| `OTEL_ENABLED` · `OTEL_EXPORTER_OTLP_ENDPOINT` · `OTEL_EXPORTER_OTLP_HEADERS` | | OpenTelemetry export |
+| `LOG_LEVEL` | | Logger verbosity |
+
+**MS2**
+
+| Variable | Required | Purpose |
+|:--|:--:|:--|
+| `REDIS_URL` | ✅ | Queue connection string |
+| `DATABASE_URL` | ✅ | PostgreSQL connection string |
+| `GROQ_API_KEY` | ✅ | AI model access key |
+| `GITHUB_TOKEN` | ✅ | GitHub API token |
+| `INTERNAL_SECRET` | ✅ | Shared secret for MS1 callbacks |
+| `MS1_INTERNAL_URL` | ✅ | Internal MS1 base URL, such as `http://localhost:7002` |
+| `MS2_PORT` | | Worker port (default `3002`) |
+
+**Docs Portal:** `NEXT_PUBLIC_API_URL`, the MS1 base URL.
+
+**Hiring Portal**
+
+| Variable | Required | Purpose |
+|:--|:--:|:--|
+| `DATABASE_URL` | ✅ | Candidate data store |
+| `ADMIN_KEY` | ✅ | Admin dashboard access key |
+| `RESUMEPROOF_API_KEY` · `RESUMEPROOF_API_URL` | ✅ | Credentials and base URL for MS1 |
+| `NEXT_PUBLIC_APP_URL` | | Public origin used to build webhook URLs |
+| `WEBHOOK_SECRET` | ✅ | Secret used by the webhook receiver |
+
+**Demo Portal backend**
+
+| Variable | Required | Purpose |
+|:--|:--:|:--|
+| `DEMO_DATABASE_URL` | ✅ | Demo backend database |
+| `DEMO_PORT` | | Demo backend port |
+| `RESUMEPROOF_API_KEY` · `RESUMEPROOF_API_URL` | ✅ | Credentials and base URL for MS1 |
+| `WEBHOOK_SECRET` | ✅ | HMAC secret for webhook verification |
+
+**Demo Portal frontend:** `VITE_API_URL`, the browser-side API base URL.
+
+</details>
+
+<details>
+<summary><b>Production deployment and build process</b></summary>
+<br/>
+
+**Suggested topology**
+- **MS1** behind a public HTTP reverse proxy
+- **MS2** as a private worker with outbound access to GitHub, Groq and MS1's internal routes
+- **PostgreSQL** as the shared data store and **Redis** as the job queue
+- **Docs Portal** and **Hiring Portal** as separate web apps, with the **Demo Portal** as an optional showcase
+
+**Checklist**
+- Provision PostgreSQL and Redis, and set all secrets in the target environment
+- Configure SMTP credentials, and point portal base URLs at the production MS1
+- Expose only the public gateway and the web apps
+- Keep `INTERNAL_SECRET` private to MS1 and MS2
+- Enable monitoring and log aggregation, and rotate API keys and webhook secrets per client
+
+**Build**
 
 ```bash
-docker compose up -d
+(cd ms1 && npm run build)                  # TypeScript → dist/, started with node dist/server.js
+(cd docs-portal && npm run build)          # Next.js production build
+(cd hiring-portal && npm run build)        # Next.js production build
+(cd demo-portal/frontend && npm run build) # Vite production build
 ```
 
-### 2. Configure environment files
+MS2 runs directly as a Python worker application. For containerized deployment, see the **[DevOps guide](devops/README.md)**.
 
-Create the required `.env` or local env files for each service based on the tables above.
+</details>
 
-### 3. Run MS1
+<details>
+<summary><b>Folder structure</b></summary>
+<br/>
 
-```bash
-cd ms1
-npm run dev
+```text
+.
+├── ms1/              Public API gateway: config, controllers, middlewares, repositories,
+│                     routes, schemas, services, jobs, utils, plus prisma/ (schema + migrations)
+├── ms2/              Verification worker: analyzers, services, workers, utils
+├── docs-portal/      Next.js marketing site and client dashboard
+├── hiring-portal/    Next.js recruiter demo
+├── demo-portal/      backend/ (Express) + frontend/ (React + Vite)
+├── devops/           Terraform, Kubernetes and Ansible
+├── prisma/           Data model reference (schema.prisma, schema.sql)
+├── assets/readme/    Animated SVGs used in this README
+└── docker-compose.yml
 ```
 
-### 4. Run MS2
+</details>
 
-```bash
-cd ms2
-uvicorn app.main:create_app --factory --reload --host 0.0.0.0 --port 3002
-```
+<br/>
 
-### 5. Run the Docs Portal
+## Design decisions
 
-```bash
-cd docs-portal
-npm run dev
-```
+<details>
+<summary><b>Why asynchronous verification?</b></summary>
+<br/>A resume-to-GitHub analysis can take time. Returning <code>202</code> immediately keeps the API responsive and usable under load.
+</details>
+<details>
+<summary><b>Why split MS1 and MS2?</b></summary>
+<br/>The public API and the worker have different failure modes, resource profiles and deployment needs. Splitting them reduces the blast radius, and each can scale independently.
+</details>
+<details>
+<summary><b>Why use both deterministic rules and AI?</b></summary>
+<br/>The AI interprets nuanced evidence, while the final score comes from explicit rules. That keeps every score explainable and reproducible.
+</details>
+<details>
+<summary><b>Why store results separately from transactions?</b></summary>
+<br/>Request state is preserved even if result generation or webhook delivery is retried later.
+</details>
+<details>
+<summary><b>Why keep the demo portal separate?</b></summary>
+<br/>It shows how a client integration behaves without coupling it to the main product portal.
+</details>
+<details>
+<summary><b>Performance and scalability</b></summary>
+<br/>
 
-### 6. Run the Hiring Portal
+- BullMQ offloads expensive verification, so request latency stays flat
+- MS1 and MS2 scale horizontally and independently, and extra MS2 workers consume the same queue
+- Prisma transactions keep multi-step writes consistent
+- The schema separates transactional state from result payloads and delivery logs
+- Public API, background compute and portal traffic are isolated by service
+- The Docs Portal caches state client-side and only fetches dashboard data when needed
 
-```bash
-cd hiring-portal
-npm run dev
-```
+</details>
 
-### 7. Run the Demo Portal
+<br/>
 
-```bash
-cd demo-portal/backend
-npm run dev
+## Testing, limitations and roadmap
 
-cd ../frontend
-npm run dev
-```
+<table>
+<tr>
+<td width="33%" valign="top">
 
----
+**Testing today**
+- Manual scripts in `ms1/` and `ms2/scripts/`
+- Validation in middleware and route handlers
+- Webhook signature checks in the portal receivers
+- End-to-end stack verification in the [DevOps guide](devops/README.md#verification-status)
 
-## Production Deployment Guide
+</td>
+<td width="33%" valign="top">
 
-The repository is designed to support a multi-service deployment model.
+**Known limitations**
+- Depends on the external GitHub and Groq services
+- Some portal data comes from demo storage
+- No screenshots are committed yet
+- Observability and alerting are only partially implemented
 
-### Suggested production topology
+</td>
+<td width="33%" valign="top">
 
-- **MS1** behind a public HTTP reverse proxy.
-- **MS2** as a private worker process with outbound access to GitHub, Groq, and MS1 internal routes.
-- **PostgreSQL** as the shared persistent data store.
-- **Redis** as the job queue.
-- **Docs Portal** and **Hiring Portal** as separate web applications.
-- **Demo Portal** as an optional showcase stack.
+**Roadmap**
+- [ ] Automated lifecycle integration tests
+- [ ] Rate limiting and abuse detection
+- [ ] Dead-letter queue and retry introspection
+- [ ] Versioned webhook schemas and replay
+- [ ] Client SLA and quota reporting
+- [ ] Portal UI component tests
 
-### Deployment checklist
+</td>
+</tr>
+</table>
 
-- Provision PostgreSQL and Redis.
-- Set all secrets in the target environment.
-- Configure SMTP credentials for email flows.
-- Point portal base URLs to production MS1 endpoints.
-- Expose only the public gateway and web apps.
-- Keep `INTERNAL_SECRET` private to MS1 and MS2.
-- Enable monitoring and log aggregation.
-- Rotate API keys and webhook secrets per client.
+<br/>
 
-### Build commands
+## Contributing
 
-```bash
-cd ms1 && npm run build
-cd docs-portal && npm run build
-cd hiring-portal && npm run build
-cd demo-portal/frontend && npm run build
-```
-
-MS2 is Python-based and is started directly with its application entry point.
-
----
-
-## Build Process
-
-- **MS1** compiles TypeScript to `dist/` and starts from `dist/server.js`.
-- **Docs Portal** uses Next.js production builds.
-- **Hiring Portal** uses Next.js production builds.
-- **Demo Portal frontend** uses Vite's production build pipeline.
-- **Demo Portal backend** runs as a Node.js service.
-- **MS2** runs as a Python worker application with FastAPI lifecycle management and background queue consumption.
-
----
-
-## Project Screenshots
-
-Screenshots were not provided in the repository, so this section is intentionally minimal.
-
-- Live product experience: [https://www.resumeproof.online/](https://www.resumeproof.online/)
-- Recommended placement: add screenshots of the Docs Portal, verification workflow, and recruiter dashboard here once exported.
-
----
-
-## Architecture Diagram
-
-The attached architecture images in the project brief informed the system description in this README. The Mermaid diagrams above mirror the same request flow, queue handoff, AI pipeline, and webhook delivery behavior.
-
-### LangGraph pipeline
-
-```mermaid
-flowchart LR
-  Incoming[Incoming Job\nresume + GitHub URL] --> Orchestrator[LangGraph Orchestrator\nprompt orchestration + graph state]
-  Orchestrator --> Claims[Extract Claims]
-  Orchestrator --> GitHub[Fetch GitHub Evidence]
-  Orchestrator --> Score[Analyze & Score]
-  Claims -. fail-safe routing .-> Error[Fail-safe routing]
-  GitHub --> Webhook[Webhook Builder\nsigned payload + retry-safe]
-  Score --> Webhook
-  Orchestrator --- Shared[Shared Graph State]
-```
-
-### Why this graph exists
-
-- The orchestration layer makes each stage explicit and testable.
-- Resume extraction, GitHub evidence, and score calculation are separable concerns.
-- Fail-safe routing ensures a broken branch can terminate cleanly.
-- Shared graph state lets each stage enrich the same verification context.
-
----
-
-## Data Flow Diagram
-
-```mermaid
-flowchart TB
-  Resume[Resume PDF] --> MS1[MS1 Intake]
-  GitHub[GitHub Profile] --> MS2[Worker Analysis]
-  MS1 --> TX[(Transaction)]
-  MS1 --> JOB[(Job)]
-  JOB --> Queue[Redis Queue]
-  Queue --> MS2
-  MS2 --> RESULT[(Result)]
-  MS2 --> DELIVERY[(WebhookDelivery)]
-  RESULT --> Portal[Docs Portal / Hiring Portal / Demo Portal]
-```
-
----
-
-## API Flow Diagram
-
-```mermaid
-flowchart LR
-  Client[Client App] --> Auth[API Key Auth]
-  Auth --> Validate[Request Validation]
-  Validate --> Persist[Create Transaction + Job]
-  Persist --> Queue[Enqueue BullMQ Job]
-  Queue --> Worker[MS2 Analysis]
-  Worker --> Internal[Internal Result Callback]
-  Internal --> Webhook[Signed Webhook Delivery]
-  Webhook --> Client
-```
-
----
-
-## Testing Strategy
-
-The repository currently emphasizes runtime and integration behavior over isolated unit test coverage.
-
-### Recommended coverage layers
-
-- **Gateway tests**: authentication, validation, and request lifecycle checks for MS1.
-- **Worker tests**: analyzer behavior and error-path coverage for MS2.
-- **Portal tests**: dashboard rendering and form submission flows.
-- **Integration tests**: end-to-end verification from application submission to webhook receipt.
-
-### Practical checks already present in the codebase
-
-- Manual test scripts in `ms1/` and `ms2/scripts/`.
-- Request validation in middleware and route handlers.
-- Webhook verification logic in the portal receivers.
-
----
-
-## Known Limitations
-
-- The worker pipeline depends on external GitHub and Groq services.
-- Some portal data is still driven by local/demo storage rather than a unified client backend.
-- Screenshot assets are not committed in this repository.
-- The README diagrams are reconstructed in Mermaid because the provided architecture images are not stored in the repo.
-- Production-ready observability and alerting are only partially represented in code.
-
----
-
-## Future Roadmap
-
-- Add automated integration tests for the verification lifecycle.
-- Expand dashboard telemetry and operational analytics.
-- Harden rate limiting and abuse detection at the gateway.
-- Add richer client-level SLA and quota reporting.
-- Improve worker retry introspection and dead-letter handling.
-- Add versioned webhook schemas and delivery replay tooling.
-- Introduce UI component tests for portal flows.
-
----
-
-## Contribution Guide
-
-Contributions should follow a small, reviewable commit style.
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Keep commits atomic and scoped to a single concern.
-4. Add or update tests when behavior changes.
-5. Open a pull request with a clear description of the user-facing impact.
-
-Recommended commit style:
+1. Fork the repository and create a feature branch.
+2. Keep each commit atomic and scoped to a single concern.
+3. Add or update tests when behavior changes.
+4. Open a pull request that describes the user-facing impact.
 
 ```bash
 git commit -m "feat(ms1): add webhook retry tracking"
 ```
 
----
+<br/>
 
-## Acknowledgements
+<div align="center">
 
-- Built with the Next.js, Express, FastAPI, PostgreSQL, and Redis ecosystems.
-- Inspired by production verification and developer-experience patterns used in modern SaaS platforms.
-- The architecture brief and diagrams guided the documentation structure for this README.
+**Built by Mohd Rizwan**
 
----
+<a href="https://www.resumeproof.online/">Website</a> &nbsp;·&nbsp;
+<a href="https://resumeproof.netlify.app/">Presentation</a> &nbsp;·&nbsp;
+<a href="LICENSE">MIT License</a>
 
-## License
+<sub>Built with the Next.js, Express, FastAPI, PostgreSQL and Redis ecosystems.<br/>ResumeProof aims to make hiring claims auditable.</sub>
 
-This project is licensed under the [MIT License](LICENSE).
-
----
-
-## Author
-
-**Mohd Rizwan**
-
----
-
-## Contact
-
-- Website: [https://www.resumeproof.online/](https://www.resumeproof.online/)
-- Repository: this workspace
-
----
-
-<details>
-<summary>Footer</summary>
-
-ResumeProof is designed as a portfolio-grade verification platform for technical hiring.
-
-- Current focus: evidence-based resume verification
-- System model: gateway + queue + worker + dashboards
-- Primary goal: make hiring claims auditable
-
-</details>
+</div>
